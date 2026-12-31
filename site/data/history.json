@@ -33,5 +33,355 @@
    "depth": 20,
    "season": 29
   }
+ },
+ "snowmass": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 31,
+   "season": null
+  }
+ },
+ "buttermilk": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 22,
+   "season": null
+  }
+ },
+ "snowbird": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 61,
+   "season": 162
+  }
+ },
+ "brighton": {
+  "2026-12-30": {
+   "new24h": 1,
+   "depth": 44,
+   "season": 158
+  }
+ },
+ "alta": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 57,
+   "season": 162
+  }
+ },
+ "snowbasin": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 42,
+   "season": 91
+  }
+ },
+ "solitude": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 38,
+   "season": 120
+  }
+ },
+ "jackson-hole": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 36,
+   "season": 150
+  }
+ },
+ "deer-valley": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 26,
+   "season": 66
+  }
+ },
+ "sun-valley": {
+  "2026-12-30": {
+   "new24h": 8,
+   "depth": 38,
+   "season": 63
+  }
+ },
+ "big-sky": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": null,
+   "season": null
+  }
+ },
+ "taos": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 32,
+   "season": null
+  }
+ },
+ "schweitzer": {
+  "2026-12-30": {
+   "new24h": 8,
+   "depth": 43,
+   "season": 99
+  }
+ },
+ "snoqualmie": {
+  "2026-12-30": {
+   "new24h": 4,
+   "depth": 53,
+   "season": 100
+  }
+ },
+ "crystal": {
+  "2026-12-30": {
+   "new24h": 7,
+   "depth": 59,
+   "season": 170
+  }
+ },
+ "mt-bachelor": {
+  "2026-12-30": {
+   "new24h": 3,
+   "depth": 44,
+   "season": 69
+  }
+ },
+ "alyeska": {
+  "2026-12-30": {
+   "new24h": 1,
+   "depth": 76,
+   "season": 356
+  }
+ },
+ "palisades": {
+  "2026-12-30": {
+   "new24h": 16,
+   "depth": 58,
+   "season": 150
+  }
+ },
+ "mammoth": {
+  "2026-12-30": {
+   "new24h": 14,
+   "depth": 46,
+   "season": 115
+  }
+ },
+ "sierra": {
+  "2026-12-30": {
+   "new24h": 32,
+   "depth": 65,
+   "season": 151
+  }
+ },
+ "june": {
+  "2026-12-30": {
+   "new24h": 10,
+   "depth": 35,
+   "season": 59
+  }
+ },
+ "killington": {
+  "2026-12-30": {
+   "new24h": 6,
+   "depth": null,
+   "season": 43
+  }
+ },
+ "snow-valley": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 12,
+   "season": 15
+  }
+ },
+ "snow-summit": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 12,
+   "season": 14
+  }
+ },
+ "bear-mountain": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 12,
+   "season": 14
+  }
+ },
+ "pico": {
+  "2026-12-30": {
+   "new24h": 6,
+   "depth": null,
+   "season": 43
+  }
+ },
+ "sugarbush": {
+  "2026-12-30": {
+   "new24h": 2,
+   "depth": 20,
+   "season": 40
+  }
+ },
+ "loon": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 12,
+   "season": null
+  }
+ },
+ "sunday-river": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 23
+  }
+ },
+ "stratton": {
+  "2026-12-30": {
+   "new24h": 2,
+   "depth": 12,
+   "season": 26
+  }
+ },
+ "sugarloaf": {
+  "2026-12-30": {
+   "new24h": 1,
+   "depth": null,
+   "season": 24
+  }
+ },
+ "the-highlands": {
+  "2026-12-30": {
+   "new24h": null,
+   "depth": 22,
+   "season": 7
+  }
+ },
+ "boyne-mountain": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": null,
+   "season": null
+  }
+ },
+ "granite-peak": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 36,
+   "season": 1
+  }
+ },
+ "lutsen": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 17
+  }
+ },
+ "snowriver": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 24,
+   "season": 11
+  }
+ },
+ "tremblant": {
+  "2026-12-30": {
+   "new24h": 1,
+   "depth": null,
+   "season": 22
+  }
+ },
+ "le-massif": {
+  "2026-12-30": {
+   "new24h": 11,
+   "depth": null,
+   "season": 37
+  }
+ },
+ "blue-mountain-on": {
+  "2026-12-30": {
+   "new24h": 1,
+   "depth": null,
+   "season": 10
+  }
+ },
+ "lake-louise": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 26,
+   "season": 90
+  }
+ },
+ "banff-sunshine": {
+  "2026-12-30": {
+   "new24h": null,
+   "depth": 37,
+   "season": 100
+  }
+ },
+ "norquay": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 14,
+   "season": 36
+  }
+ },
+ "revelstoke": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 56,
+   "season": 164
+  }
+ },
+ "panorama": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 16,
+   "season": 61
+  }
+ },
+ "red": {
+  "2026-12-30": {
+   "new24h": 6.5,
+   "depth": 52,
+   "season": 105
+  }
+ },
+ "cypress": {
+  "2026-12-30": {
+   "new24h": 13,
+   "depth": 81,
+   "season": 123
+  }
+ },
+ "silverstar": {
+  "2026-12-30": {
+   "new24h": 4,
+   "depth": 39,
+   "season": 70
+  }
+ },
+ "sun-peaks": {
+  "2026-12-30": {
+   "new24h": 3.5,
+   "depth": 37,
+   "season": null
+  }
+ },
+ "aspen-mountain": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 26,
+   "season": null
+  }
+ },
+ "aspen-highlands": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 37,
+   "season": null
+  }
  }
 }

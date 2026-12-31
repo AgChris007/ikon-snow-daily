@@ -18,6 +18,7 @@
   <div id="notice" class="notice" role="status" hidden></div>
   <section id="highlight" class="highlight" aria-label="Today at a glance"></section>
   <section class="controls" aria-label="Sort and filter">
+    <label class="field grow"><span>Find a resort</span><input id="q" type="search" autocomplete="off" placeholder="Name or state"></label>
     <label class="field grow"><span>Sort by</span><select id="sort">
       <option value="new24h">New snow, 24 hours</option><option value="new48h">New snow, 48 hours</option><option value="new7d">New snow, 7 days</option>
       <option value="depth">Base depth</option><option value="lifts">Lifts open</option><option value="trails">Runs open</option><option value="season">Season total</option><option value="name">Name</option></select></label>
@@ -36,8 +37,9 @@
     <div class="row"><button id="export" class="btn" type="button">Export favorites</button><button id="import" class="btn" type="button">Import favorites</button><input id="file" type="file" accept="application/json,.json" hidden></div>
     <p id="backupMsg" role="status"></p></div></details>
   <details class="panel"><summary>About the numbers</summary><div class="pad muted">
-    <p>Snow, depth, lifts and runs come from each resort's own report. Forecasts come from the National Weather Service and avalanche danger from the Colorado Avalanche Information Center.</p>
+    <p>Snow, depth, lifts and runs come from each resort's own report. Forecasts come from the National Weather Service in the U.S. and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> in Canada. Avalanche danger comes from <a href="https://avalanche.org/" target="_blank" rel="noopener noreferrer">Avalanche.org</a> centers, <a href="https://avalanche.ca/" target="_blank" rel="noopener noreferrer">Avalanche Canada</a> and Parks Canada.</p>
     <p>"Not reported" means the resort doesn't publish that number. Missing 48-hour and 7-day totals are filled in once enough daily reports have been saved.</p>
+    <p>Everything is shown in inches and Fahrenheit. Canadian figures are converted from centimeters. Camelback, Snowshoe and Blue Mountain (Pennsylvania) can't be read automatically, so their cards link to the official report.</p>
     <p>Always check the resort and avalanche center before you travel. Not affiliated with Ikon Pass or any resort.</p></div></details>
 </main>
 <script type="module" src="./app.js"></script>

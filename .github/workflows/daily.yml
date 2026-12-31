@@ -1,9 +1,10 @@
 name: Daily snow report
 on:
-  schedule: # 8:05 AM Mountain in winter/summer, plus a later retry; the script skips early or finished runs
+  schedule: # 8:05 AM Mountain in winter/summer, then two later passes for West Coast and Alaska; the script skips early or finished runs
     - cron: '5 14 * * *'
     - cron: '5 15 * * *'
     - cron: '5 17 * * *'
+    - cron: '40 19 * * *'
   workflow_dispatch:
     inputs:
       force: { description: Pull again even if today is complete, type: boolean, default: true }

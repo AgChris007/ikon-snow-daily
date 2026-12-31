@@ -25,55 +25,60 @@ export function mdTable(md) {
   return rows.slice(2).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
+const PLANNED = /^(expected|scheduled)$/;
 export function parsePowdr({ report, lifts, trails }, r) {
-  const L = mdTable(lifts), T = mdTable(trails);
-  const alpine = T.filter(t => !r.skipSectors.includes(t.Sector));
-  const parks = T.filter(t => (/terrain_parks/.test(t.Features) || /Woodward/.test(t.Sector) || /\bpark\b/i.test(t.Name)) && !r.skipSectors.filter(s => !/Woodward/.test(s)).includes(t.Sector) && !/summer/i.test(t.Name));
+  const L = mdTable(lifts).filter(l => !r.skipSectors.includes(l.Sector)), T = mdTable(trails).map(t => ({ ...t, Status: t.Status.toLowerCase() }));
+  const alpine = T.filter(t => !r.skipSectors.includes(t.Sector) && !/ Trails$/.test(t.Sector)); // "... Trails" sectors are summer hiking
+  const parks = T.filter(t => (/terrain_parks/.test(t.Features) || /Woodward/i.test(t.Sector) || /\bpark\b/i.test(t.Name)) && !r.skipSectors.filter(s => !/Woodward/i.test(s)).includes(t.Sector) && !/summer/i.test(t.Name));
   const glades = alpine.filter(t => /gladed_trail/.test(t.Features));
-  const open = a => a.filter(x => x.Status === 'open').length;
+  const tally = a => { const n = a.filter(x => x.Status === 'open' || PLANNED.test(x.Status)).length; return a.length ? { open: n, total: a.length, ...(a.some(x => PLANNED.test(x.Status)) && { planned: true }) } : null; };
   const pub = report.match(/Published Date:\s*([\d-]+ [\d:]+)/);
   const noGlades = /no (trees or glades|glades)[^.]*open/i.test(report);
   return {
     reportedAt: pub ? zonedToIso(pub[1], r.timezone) : null, stampKind: 'published',
     new24h: grab(report, /24 Hour Total:\s*([\d.]+)/), new48h: grab(report, /48 Hour Total:\s*([\d.]+)/), new7d: grab(report, /7 Day Total:\s*([\d.]+)/),
     season: grab(report, /Season Total:\s*([\d.]+)/), depth: grab(report, /Base Depth:\s*([\d.]+)/), summitDepth: null, surface: null,
-    lifts: L.length ? { open: open(L), total: L.length } : null,
-    trails: alpine.length ? { open: open(alpine), total: alpine.length, counted: true } : null,
-    parks: parks.length ? { open: open(parks), total: parks.length } : null,
-    glades: glades.length ? { open: noGlades ? 0 : open(glades), total: glades.length } : null,
+    lifts: tally(L), trails: tally(alpine) && { ...tally(alpine), counted: true }, parks: tally(parks),
+    glades: glades.length ? { ...tally(glades), ...(noGlades && { open: 0 }) } : null,
     liftList: L.map(l => ({ name: l.Name, status: l.Status }))
   };
 }
 
 const isOpen = s => /open|scheduled/i.test(s) && !/closed/i.test(s);
+const cm = v => { const n = v / 2.54; return n < 10 ? Math.round(n * 2) / 2 : Math.round(n); };
 export function parseMtnfeed({ text, summitText, liftList, trailList, now }, r) {
-  const t = text, frac = label => { const m = t.match(new RegExp(`(\\d+)\\s*/\\s*(\\d+)\\s*OPEN ${label}`, 'i')); return m ? { open: +m[1], total: +m[2] } : null; };
-  const depthOf = s => grab(s, /(\d+)\s*IN\s*CM[\s\S]{0,40}?BASE/i);
-  const ago = t.match(/Updated\s+(\d+|an?)\s+(minute|hour|day)s?\s+ago/i);
-  const mins = ago ? (isNaN(ago[1]) ? 1 : +ago[1]) * { minute: 1, hour: 60, day: 1440 }[ago[2].toLowerCase()] : null;
+  const t = text.replace(/\u00a0/g, ' ').replace(/[ \t]*\n\s*/g, '\n');
+  const frac = label => { const m = t.match(new RegExp(`(\\d+)\\s*/\\s*(\\d+)\\n(?:OPEN ${label}|${label} (?:OPEN|SPINNING))(?=\\n|$)`, 'i')); return m && +m[2] ? { open: +m[1], total: +m[2] } : null; };
+  // "Last 24 Hours: 3cm", "2CM\nIN\nCM\nLAST 24 HOURS", or 14"\nTODAY
+  const snow = (...res) => { for (const re of res) { const m = t.match(re); if (m) return /cm/i.test(m[2] ?? '') ? cm(+m[1]) : +m[1]; } return null; };
+  const amount = '([\\d.]+)\\s*(cm|"|”|in)?', last = l => [new RegExp(`Last ${l}:\\s*${amount}`, 'i'), new RegExp(`(?:^|\\n)${amount}\\n(?:IN\\nCM\\n)?LAST ${l}(?=\\n|$)`, 'i')];
+  // The depth widget shows inches by default everywhere, with an IN/CM switch after the number.
+  const depthOf = s => { const m = s.replace(/\u00a0/g, ' ').match(/(\d+)(?:\s*-\s*(\d+))?\s*(cm)?\s*IN\s*CM[\s\S]{0,40}?(?:BASE|SNOW DEPTH)/i); return m && +m[1] ? [+m[1], m[2] ? +m[2] : null].map(v => (v != null && m[3] ? cm(v) : v)) : [null, null]; };
+  const ago = t.match(/Updated\s+(\d+|an?)\s+(second|minute|hour|day)s?\s+ago/i);
+  const mins = ago ? (isNaN(ago[1]) ? 1 : +ago[1]) * { second: 1 / 60, minute: 1, hour: 60, day: 1440 }[ago[2].toLowerCase()] : null;
   const lifts = frac('LIFTS'), kinds = re => { const a = trailList.filter(x => re.test(x.icons)); return a.length ? { open: a.filter(x => isOpen(x.status)).length, total: a.length } : null; };
-  const cond = t.match(/Conditions:\s*([^\n]+)/i);
+  const cond = t.match(/Conditions:\s*([^\n]+)/i), [depth, depthMax] = depthOf(t), surface = cond?.[1].trim().toLowerCase().replace(/ conditions$/, '');
   // After closing, these sites flip individual lifts to "Closed" while the day's count stays put.
   const afterHours = lifts && liftList.filter(l => isOpen(l.status)).length < lifts.open / 2;
   return {
     reportedAt: mins == null ? null : new Date(now.getTime() - mins * 60000).toISOString(), stampKind: 'feed',
-    new24h: grab(t, /Last 24 Hours?:\s*([\d.]+)/i), new48h: grab(t, /Last 48 Hours?:\s*([\d.]+)/i), new7d: grab(t, /Last 7 Days?:\s*([\d.]+)/i),
-    season: grab(t, /Season Total:\s*([\d.]+)/i), depth: depthOf(t), summitDepth: summitText ? depthOf(summitText) : null,
-    surface: cond ? cond[1].trim().toLowerCase().replace(/ conditions$/, '') : null,
-    lifts, trails: frac('TRAILS'), parks: kinds(/terrain-?park/i), glades: kinds(/glade|tree/i),
-    liftList: liftList.map(l => ({ name: l.name, status: afterHours ? 'unknown' : isOpen(l.status) ? 'open' : 'closed' }))
+    new24h: snow(...last('24 Hours?'), /(?:^|\n)([\d.]+)("|cm)\nTODAY(?=\n)/i), new48h: snow(...last('48 Hours?'), /(?:^|\n)([\d.]+)("|cm)\n2-DAY(?=\n)/i), new7d: snow(...last('7 Days?')),
+    season: snow(/Season(?: Total)?:\s*([\d.]+)\s*(cm)?/i), depth, depthMax, summitDepth: summitText ? depthOf(summitText)[0] : null,
+    surface: surface && /[a-z]/.test(surface) ? surface : null,
+    lifts: lifts ?? (liftList.length ? { open: liftList.filter(l => isOpen(l.status)).length, total: liftList.length } : null), trails: frac('TRAILS'), parks: frac('PARKS') ?? kinds(/terrain-?park/i), glades: kinds(/glade|tree/i),
+    liftList: liftList.map(l => ({ name: l.name, status: afterHours ? 'unknown' : isOpen(l.status) ? 'open' : /hold|standby/i.test(l.status) ? 'hold' : 'closed' }))
   };
 }
 
-const LIMITS = { new24h: [0, 60], new48h: [0, 100], new7d: [0, 200], season: [0, 900], depth: [0, 400], summitDepth: [0, 400] };
+const LIMITS = { new24h: [0, 60], new48h: [0, 100], new7d: [0, 200], season: [0, 900], depth: [0, 400], depthMax: [0, 400], summitDepth: [0, 400] };
 // Returns { ok, problems }. Bad values are nulled rather than shown.
 export function sanity(p, prev) {
   const problems = [];
   for (const [k, [lo, hi]] of Object.entries(LIMITS)) if (p[k] != null && !(p[k] >= lo && p[k] <= hi)) { problems.push(`${k}=${p[k]} out of range`); p[k] = null; }
   if (p.new24h != null && p.new48h != null && p.new48h < p.new24h) { problems.push('48h total below 24h total'); p.new48h = null; }
-  for (const k of ['lifts', 'trails', 'parks', 'glades']) if (p[k] && (p[k].open > p[k].total || !p[k].total)) { problems.push(`${k} count invalid`); p[k] = null; }
+  for (const k of ['lifts', 'trails', 'parks', 'glades']) if (p[k] && p[k].total !== null && (p[k].open > p[k].total || !p[k].total)) { problems.push(`${k} count invalid`); p[k] = null; }
   if (prev && p.depth != null && prev.depth != null && prev.depth - p.depth > 24) { problems.push(`base depth fell ${prev.depth - p.depth}" since last report`); p.depth = null; }
-  return { ok: p.new24h != null && p.lifts != null, problems };
+  return { ok: (p.new24h ?? p.new48h ?? p.new7d) != null && p.lifts != null, problems };
 }
 
 export function summarizeForecast(periods) {
@@ -88,6 +93,16 @@ export function summarizeForecast(periods) {
   const trend = Math.max(...highs) <= 32 ? 'Staying below freezing' : Math.min(...lows) > 32 ? 'Staying above freezing' : `Freeze-thaw on ${cycle} of the next ${days.length} days`;
   const snow = ps.concat(periods.slice(8)).find(p => /snow/i.test(p.shortForecast) && (p.probabilityOfPrecipitation?.value ?? 0) >= 30);
   return { overnightLow: low, nextHigh: days[0]?.high ?? null, days, trend, maxWind: Math.max(...days.map(d => d.wind)), nextSnow: snow ? { name: snow.name, chance: snow.probabilityOfPrecipitation.value } : null };
+}
+
+// Open-Meteo daily values, shaped like the National Weather Service summary above (used in Canada).
+export function summarizeDaily(d) {
+  const name = (iso, i) => (i === 0 ? 'Today' : new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z')));
+  const all = d.time.map((date, i) => ({ name: name(date, i), date, high: Math.round(d.temperature_2m_max[i]), low: Math.round(d.temperature_2m_min[i]), wind: Math.round(d.wind_speed_10m_max[i]), snowCm: d.snowfall_sum[i], chance: d.precipitation_probability_max[i] })), days = all.slice(0, 3);
+  const highs = days.map(x => x.high), lows = days.map(x => x.low), cycle = days.filter(x => x.high > 32).length;
+  const trend = Math.max(...highs) <= 32 ? 'Staying below freezing' : Math.min(...lows) > 32 ? 'Staying above freezing' : `Freeze-thaw on ${cycle} of the next ${days.length} days`;
+  const snow = all.find(x => x.snowCm >= 1 && x.chance >= 30);
+  return { overnightLow: days[0].low, nextHigh: days[0].high, days: days.map(({ snowCm, chance, ...x }) => x), trend, maxWind: Math.max(...days.map(x => x.wind)), nextSnow: snow ? { name: snow.name, chance: snow.chance } : null };
 }
 
 export function inPolygon([x, y], ring) {
@@ -113,4 +128,24 @@ export function derive(p, hist, today) {
   let context = null;
   if (p.new24h > 0) { const bigger = dates.filter(d => d < today && all[d].new24h >= p.new24h).pop(); const since = bigger ?? dates[0]; const n = Math.round((Date.parse(today) - Date.parse(since)) / 864e5); if (n >= 7) context = `Most in 24 hours in ${n} days of tracking`; }
   return { derived, lastSignificant: sig ? { date: sig, amount: all[sig].new24h } : null, trackingSince: dates[0], context };
+}
+
+const dayAnd = (iso, tz) => denverParts(new Date(iso), tz);
+// Is this resort finished for the day? Early checks are repeated, because West Coast resorts post later than 8 AM Mountain.
+export function isComplete(prev, now, tz) {
+  if (prev?.status === 'link') return true; // forecast only, refreshed whenever anything else runs
+  if (!prev?.checkedAt || prev.status !== 'fresh') return false;
+  const c = dayAnd(prev.checkedAt, tz); if (c.date !== dayAnd(now, tz).date) return false;
+  return c.hour >= 11 || (c.hour >= 9 && prev.metrics.lifts?.open > 0);
+}
+// Many resorts flip every lift to "closed" outside skiing hours. Keep the day's earlier count, or flag the numbers. Returns true when flagged.
+export function settle(p, earlier, now, tz, liveMajors) {
+  const { hour, minute } = denverParts(now, tz), h = hour + minute / 60;
+  if (h >= 8.5 && h < 16) return false;
+  const list = p.liftList, shut = list.filter(l => l.status === 'closed').length, mostShut = list.length ? shut > list.length / 2 : !p.lifts?.open || (p.lifts.total && p.lifts.open < p.lifts.total / 2);
+  const ambiguous = liveMajors && !list.some(l => l.status === 'scheduled') && list.some(l => l.status === 'closed' && liveMajors.includes(l.name));
+  if (!ambiguous && !mostShut && !(p.lifts?.total && p.lifts.open < p.lifts.total / 2)) return false;
+  if (earlier?.metrics?.lifts && !earlier.offHours && earlier.metrics.lifts.open > (p.lifts?.open ?? 0)) { for (const k of ['lifts', 'trails']) if ((earlier.metrics[k]?.open ?? 0) > (p[k]?.open ?? 0)) p[k] = earlier.metrics[k]; for (const l of list) { const e = earlier.major.find(x => x.name === tidyLift(l.name)); if (e) l.status = e.status; } return false; }
+  for (const l of list) if (l.status === 'closed') l.status = 'unknown';
+  return true;
 }
