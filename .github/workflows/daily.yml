@@ -20,6 +20,7 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main } # a run that waited in line must start from the latest version
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -29,7 +30,7 @@ jobs:
       - run: npm run ingest -- ${{ (github.event_name == 'schedule' || inputs.force) && '--force' || '' }} || test $? -eq 2 # 2 = some resorts kept their last good report
       - run: |
           git config user.name snow-bot; git config user.email snow-bot@users.noreply.github.com
-          git add site/data; git diff --cached --quiet || (git commit -m "Daily report" && git push)
+          git add site/data; git diff --cached --quiet || (git commit -m "Daily report" && git pull --rebase -X theirs && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
