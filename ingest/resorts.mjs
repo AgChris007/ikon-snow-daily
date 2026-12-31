@@ -1,0 +1,31 @@
+// Static, hand-checked facts. Review once a season (last reviewed 2026-12-30).
+const TZ = 'America/Denver';
+export const RESORTS = [
+  { id: 'winter-park', name: 'Winter Park', state: 'CO', region: 'Rockies', timezone: TZ, lat: 39.863, lon: -105.77,
+    adapter: 'mtnfeed', url: 'https://www.winterparkresort.com/the-mountain/mountain-report', depthLabel: 'Base', depthTab: null, summitTab: null,
+    majorLifts: ['Gondola', 'Explorer Express', 'Super Gauge Express', 'Panoramic Express', 'Eagle Wind'],
+    links: { webcams: 'https://www.winterparkresort.com/the-mountain/mountain-cams', openSnow: 'https://opensnow.com/location/winterpark/snow-summary', parking: 'https://www.winterparkresort.com/plan-your-trip/getting-here/resort-parking' },
+    access: 'US-40 over Berthoud Pass. No parking reservations. North Bench, G Lot and Mary Jane lots are free; the Village garage and Vintage Lot charge.' },
+  { id: 'steamboat', name: 'Steamboat', state: 'CO', region: 'Rockies', timezone: TZ, lat: 40.457, lon: -106.745,
+    adapter: 'mtnfeed', url: 'https://www.steamboat.com/the-mountain/mountain-report', depthLabel: 'Mid-mountain', depthTab: 'Mid-Mountain', summitTab: 'Storm Peak',
+    majorLifts: ['Steamboat Gondola', 'Wild Blue Gondola Upper', 'Storm Peak Express', 'Sundown Express', 'Morningside', 'Pony Express'],
+    links: { webcams: 'https://www.steamboat.com/the-mountain/live-cams', openSnow: 'https://opensnow.com/location/steamboat/snow-summary', parking: 'https://www.steamboat.com/winter-parking/faqs' },
+    access: 'US-40 over Rabbit Ears Pass. Meadows Lot is free Mon-Thu outside peak dates, after 1 PM, or with 3+ people.' },
+  { id: 'copper', name: 'Copper Mountain', state: 'CO', region: 'Rockies', timezone: TZ, lat: 39.48, lon: -106.162,
+    adapter: 'powdr', api: 'https://api.coppercolorado.com/api/v1/dor/agent-friendly', url: 'https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report', depthLabel: 'Base',
+    skipSectors: ['Cross Country Skiing', 'Hiking', 'Mountain Biking', 'Uphill Trails', 'Woodward Mountain Park'],
+    majorLifts: ['American Eagle', 'American Flyer', 'Super Bee', 'Storm King', 'Mountain Chief', 'Three Bears'],
+    links: { webcams: 'https://www.coppercolorado.com/the-mountain/webcams/', openSnow: 'https://opensnow.com/location/copper/snow-summary', parking: 'https://www.coppercolorado.com/the-mountain/getting-to-around-copper/parking/' },
+    access: 'I-70 exit 195. Alpine and Far East lots are free daily. Village lots charge; most are free after 2 PM.' },
+  { id: 'a-basin', name: 'Arapahoe Basin', state: 'CO', region: 'Rockies', timezone: TZ, lat: 39.633, lon: -105.871,
+    adapter: 'mtnfeed', url: 'https://www.arapahoebasin.com/snow-report/', depthLabel: 'Mid-mountain', depthTab: null, summitTab: null,
+    majorLifts: ['Black Mountain Express Lift', 'Lenawee Express Lift', 'Pallavicini Lift', 'Beavers', 'Zuma Lift'],
+    links: { webcams: 'https://www.arapahoebasin.com/mountain-cams/', openSnow: 'https://opensnow.com/location/arapahoebasin/snow-summary', parking: 'https://www.parkabasin.com/parkingbasics' },
+    access: 'US-6 below Loveland Pass. Weekend parking reservations are required 6 AM-1 PM from Jan 16 to May 2, 2027. Weekday general parking is free.' },
+  { id: 'eldora', name: 'Eldora', state: 'CO', region: 'Rockies', timezone: TZ, lat: 39.9372, lon: -105.596,
+    adapter: 'powdr', api: 'https://api.eldora.com/api/v1/dor/agent-friendly', url: 'https://www.eldora.com/the-mountain/current-conditions/snow-report-weather/', depthLabel: 'Base',
+    skipSectors: ['Nordic', 'Uphill'],
+    majorLifts: ['Alpenglow', 'Corona', 'Indian Peaks', 'Caribou'],
+    links: { webcams: 'https://www.eldora.com/the-mountain/current-conditions/webcams/', openSnow: 'https://opensnow.com/location/eldora/snow-summary', parking: 'https://www.eldora.com/the-mountain/questions/getting-to-eldora/' },
+    access: 'Via Nederland. No reservations. Solo drivers can be charged on weekends, holiday periods and weekdays with 10"+ of new snow; cars with 2+ people park free.' }
+];

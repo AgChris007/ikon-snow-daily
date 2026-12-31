@@ -1,0 +1,37 @@
+{
+ "winter-park": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 23,
+   "season": 79
+  }
+ },
+ "steamboat": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 66
+  }
+ },
+ "copper": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 25,
+   "season": 59
+  }
+ },
+ "a-basin": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 24,
+   "season": 60
+  }
+ },
+ "eldora": {
+  "2026-12-30": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 29
+  }
+ }
+}

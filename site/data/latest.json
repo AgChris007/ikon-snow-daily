@@ -1,0 +1,588 @@
+{
+ "schema": 1,
+ "snapshotDate": "2026-12-30",
+ "generatedAt": "2026-12-31T01:46:09.130Z",
+ "resorts": [
+  {
+   "id": "winter-park",
+   "name": "Winter Park",
+   "state": "CO",
+   "region": "Rockies",
+   "timezone": "America/Denver",
+   "depthLabel": "Base",
+   "access": "US-40 over Berthoud Pass. No parking reservations. North Bench, G Lot and Mary Jane lots are free; the Village garage and Vintage Lot charge.",
+   "links": {
+    "report": "https://www.winterparkresort.com/the-mountain/mountain-report",
+    "webcams": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "openSnow": "https://opensnow.com/location/winterpark/snow-summary",
+    "parking": "https://www.winterparkresort.com/plan-your-trip/getting-here/resort-parking",
+    "roads": "https://www.cotrip.org/"
+   },
+   "status": "fresh",
+   "reportedAt": "2026-12-31T01:39:09.416Z",
+   "stampKind": "feed",
+   "metrics": {
+    "new24h": 0,
+    "new48h": 0,
+    "new7d": null,
+    "season": 79,
+    "depth": 23,
+    "summitDepth": null,
+    "surface": "skier pack",
+    "lifts": {
+     "open": 21,
+     "total": 24
+    },
+    "trails": {
+     "open": 88,
+     "total": 171
+    },
+    "parks": {
+     "open": 3,
+     "total": 8
+    },
+    "glades": {
+     "open": 3,
+     "total": 27
+    }
+   },
+   "major": [
+    {
+     "name": "Gondola",
+     "status": "unknown"
+    },
+    {
+     "name": "Explorer Express",
+     "status": "unknown"
+    },
+    {
+     "name": "Super Gauge Express",
+     "status": "unknown"
+    },
+    {
+     "name": "Panoramic Express",
+     "status": "unknown"
+    },
+    {
+     "name": "Eagle Wind",
+     "status": "unknown"
+    }
+   ],
+   "derived": [],
+   "lastSignificant": null,
+   "trackingSince": "2026-12-30",
+   "context": null,
+   "weather": {
+    "overnightLow": 15,
+    "nextHigh": 29,
+    "days": [
+     {
+      "name": "Thursday",
+      "date": "2026-12-31",
+      "high": 29,
+      "low": 16,
+      "wind": 14,
+      "text": "Sunny"
+     },
+     {
+      "name": "New Year's",
+      "date": "2027-01-01",
+      "high": 31,
+      "low": 19,
+      "wind": 15,
+      "text": "Mostly Sunny"
+     },
+     {
+      "name": "Saturday",
+      "date": "2027-01-02",
+      "high": 27,
+      "low": 11,
+      "wind": 22,
+      "text": "Light Snow"
+     }
+    ],
+    "trend": "Staying below freezing",
+    "maxWind": 22,
+    "nextSnow": {
+     "name": "Saturday",
+     "chance": 93
+    },
+    "elevationFt": 10800,
+    "updatedAt": "2026-12-30T18:45:57+00:00",
+    "url": "https://forecast.weather.gov/MapClick.php?lat=39.863&lon=-105.77"
+   },
+   "avalanche": {
+    "center": "Colorado Avalanche Information Center",
+    "url": "https://avalanche.state.co.us/",
+    "level": 2,
+    "label": "moderate",
+    "advice": "Heightened avalanche conditions on specific terrain features. Evaluate snow and terrain carefully; identify features of concern."
+   },
+   "notes": []
+  },
+  {
+   "id": "steamboat",
+   "name": "Steamboat",
+   "state": "CO",
+   "region": "Rockies",
+   "timezone": "America/Denver",
+   "depthLabel": "Mid-mountain",
+   "access": "US-40 over Rabbit Ears Pass. Meadows Lot is free Mon-Thu outside peak dates, after 1 PM, or with 3+ people.",
+   "links": {
+    "report": "https://www.steamboat.com/the-mountain/mountain-report",
+    "webcams": "https://www.steamboat.com/the-mountain/live-cams",
+    "openSnow": "https://opensnow.com/location/steamboat/snow-summary",
+    "parking": "https://www.steamboat.com/winter-parking/faqs",
+    "roads": "https://www.cotrip.org/"
+   },
+   "status": "fresh",
+   "reportedAt": "2026-12-31T01:39:16.685Z",
+   "stampKind": "feed",
+   "metrics": {
+    "new24h": 0,
+    "new48h": 0,
+    "new7d": null,
+    "season": 66,
+    "depth": 20,
+    "summitDepth": 34,
+    "surface": "packed powder",
+    "lifts": {
+     "open": 19,
+     "total": 23
+    },
+    "trails": {
+     "open": 113,
+     "total": 184
+    },
+    "parks": {
+     "open": 1,
+     "total": 3
+    },
+    "glades": null
+   },
+   "major": [
+    {
+     "name": "Steamboat Gondola",
+     "status": "open"
+    },
+    {
+     "name": "Wild Blue Gondola",
+     "status": "open"
+    },
+    {
+     "name": "Storm Peak Express",
+     "status": "open"
+    },
+    {
+     "name": "Sundown Express",
+     "status": "open"
+    },
+    {
+     "name": "Morningside",
+     "status": "open"
+    },
+    {
+     "name": "Pony Express",
+     "status": "closed"
+    }
+   ],
+   "derived": [],
+   "lastSignificant": null,
+   "trackingSince": "2026-12-30",
+   "context": null,
+   "weather": {
+    "overnightLow": 18,
+    "nextHigh": 28,
+    "days": [
+     {
+      "name": "Thursday",
+      "date": "2026-12-31",
+      "high": 28,
+      "low": 22,
+      "wind": 15,
+      "text": "Mostly Cloudy"
+     },
+     {
+      "name": "New Year's",
+      "date": "2027-01-01",
+      "high": 31,
+      "low": 21,
+      "wind": 25,
+      "text": "Slight Chance Snow Showers then Partly Sunny"
+     },
+     {
+      "name": "Saturday",
+      "date": "2027-01-02",
+      "high": 30,
+      "low": 14,
+      "wind": 30,
+      "text": "Snow Showers"
+     }
+    ],
+    "trend": "Staying below freezing",
+    "maxWind": 30,
+    "nextSnow": {
+     "name": "Saturday",
+     "chance": 89
+    },
+    "elevationFt": 9700,
+    "updatedAt": "2026-12-31T00:26:38+00:00",
+    "url": "https://forecast.weather.gov/MapClick.php?lat=40.457&lon=-106.745"
+   },
+   "avalanche": {
+    "center": "Colorado Avalanche Information Center",
+    "url": "https://avalanche.state.co.us/",
+    "level": 2,
+    "label": "moderate",
+    "advice": "Heightened avalanche conditions on specific terrain features. Evaluate snow and terrain carefully; identify features of concern."
+   },
+   "notes": []
+  },
+  {
+   "id": "copper",
+   "name": "Copper Mountain",
+   "state": "CO",
+   "region": "Rockies",
+   "timezone": "America/Denver",
+   "depthLabel": "Base",
+   "access": "I-70 exit 195. Alpine and Far East lots are free daily. Village lots charge; most are free after 2 PM.",
+   "links": {
+    "report": "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report",
+    "webcams": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "openSnow": "https://opensnow.com/location/copper/snow-summary",
+    "parking": "https://www.coppercolorado.com/the-mountain/getting-to-around-copper/parking/",
+    "roads": "https://www.cotrip.org/"
+   },
+   "status": "fresh",
+   "reportedAt": "2026-12-30T12:00:00.000Z",
+   "stampKind": "published",
+   "metrics": {
+    "new24h": 0,
+    "new48h": 0,
+    "new7d": 3,
+    "season": 59,
+    "depth": 25,
+    "summitDepth": null,
+    "surface": null,
+    "lifts": {
+     "open": 23,
+     "total": 24
+    },
+    "trails": {
+     "open": 129,
+     "total": 157
+    },
+    "parks": {
+     "open": 7,
+     "total": 12
+    },
+    "glades": {
+     "open": 6,
+     "total": 11
+    }
+   },
+   "major": [
+    {
+     "name": "American Eagle",
+     "status": "open"
+    },
+    {
+     "name": "American Flyer",
+     "status": "open"
+    },
+    {
+     "name": "Super Bee",
+     "status": "open"
+    },
+    {
+     "name": "Storm King",
+     "status": "open"
+    },
+    {
+     "name": "Mountain Chief",
+     "status": "open"
+    },
+    {
+     "name": "Three Bears",
+     "status": "open"
+    }
+   ],
+   "derived": [],
+   "lastSignificant": null,
+   "trackingSince": "2026-12-30",
+   "context": null,
+   "weather": {
+    "overnightLow": 15,
+    "nextHigh": 28,
+    "days": [
+     {
+      "name": "Thursday",
+      "date": "2026-12-31",
+      "high": 28,
+      "low": 14,
+      "wind": 10,
+      "text": "Mostly Sunny"
+     },
+     {
+      "name": "New Year's",
+      "date": "2027-01-01",
+      "high": 32,
+      "low": 18,
+      "wind": 20,
+      "text": "Mostly Sunny"
+     },
+     {
+      "name": "Saturday",
+      "date": "2027-01-02",
+      "high": 26,
+      "low": 11,
+      "wind": 23,
+      "text": "Light Snow"
+     }
+    ],
+    "trend": "Staying below freezing",
+    "maxWind": 23,
+    "nextSnow": {
+     "name": "Saturday",
+     "chance": 95
+    },
+    "elevationFt": 11300,
+    "updatedAt": "2026-12-30T18:45:57+00:00",
+    "url": "https://forecast.weather.gov/MapClick.php?lat=39.48&lon=-106.162"
+   },
+   "avalanche": {
+    "center": "Colorado Avalanche Information Center",
+    "url": "https://avalanche.state.co.us/",
+    "level": 2,
+    "label": "moderate",
+    "advice": "Heightened avalanche conditions on specific terrain features. Evaluate snow and terrain carefully; identify features of concern."
+   },
+   "notes": []
+  },
+  {
+   "id": "a-basin",
+   "name": "Arapahoe Basin",
+   "state": "CO",
+   "region": "Rockies",
+   "timezone": "America/Denver",
+   "depthLabel": "Mid-mountain",
+   "access": "US-6 below Loveland Pass. Weekend parking reservations are required 6 AM-1 PM from Jan 16 to May 2, 2027. Weekday general parking is free.",
+   "links": {
+    "report": "https://www.arapahoebasin.com/snow-report/",
+    "webcams": "https://www.arapahoebasin.com/mountain-cams/",
+    "openSnow": "https://opensnow.com/location/arapahoebasin/snow-summary",
+    "parking": "https://www.parkabasin.com/parkingbasics",
+    "roads": "https://www.cotrip.org/"
+   },
+   "status": "fresh",
+   "reportedAt": "2026-12-31T01:38:27.340Z",
+   "stampKind": "feed",
+   "metrics": {
+    "new24h": 0,
+    "new48h": null,
+    "new7d": 4,
+    "season": 60,
+    "depth": 24,
+    "summitDepth": null,
+    "surface": "variable",
+    "lifts": {
+     "open": 6,
+     "total": 9
+    },
+    "trails": {
+     "open": 17,
+     "total": 147
+    },
+    "parks": null,
+    "glades": {
+     "open": 1,
+     "total": 8
+    }
+   },
+   "major": [
+    {
+     "name": "Black Mountain Express",
+     "status": "open"
+    },
+    {
+     "name": "Lenawee Express",
+     "status": "open"
+    },
+    {
+     "name": "Pallavicini",
+     "status": "open"
+    },
+    {
+     "name": "Beavers",
+     "status": "closed"
+    },
+    {
+     "name": "Zuma",
+     "status": "closed"
+    }
+   ],
+   "derived": [],
+   "lastSignificant": null,
+   "trackingSince": "2026-12-30",
+   "context": null,
+   "weather": {
+    "overnightLow": 14,
+    "nextHigh": 25,
+    "days": [
+     {
+      "name": "Thursday",
+      "date": "2026-12-31",
+      "high": 25,
+      "low": 16,
+      "wind": 14,
+      "text": "Mostly Sunny"
+     },
+     {
+      "name": "New Year's",
+      "date": "2027-01-01",
+      "high": 28,
+      "low": 19,
+      "wind": 18,
+      "text": "Mostly Sunny"
+     },
+     {
+      "name": "Saturday",
+      "date": "2027-01-02",
+      "high": 22,
+      "low": 8,
+      "wind": 26,
+      "text": "Light Snow"
+     }
+    ],
+    "trend": "Staying below freezing",
+    "maxWind": 26,
+    "nextSnow": {
+     "name": "Saturday",
+     "chance": 94
+    },
+    "elevationFt": 11900,
+    "updatedAt": "2026-12-30T18:45:57+00:00",
+    "url": "https://forecast.weather.gov/MapClick.php?lat=39.633&lon=-105.871"
+   },
+   "avalanche": {
+    "center": "Colorado Avalanche Information Center",
+    "url": "https://avalanche.state.co.us/",
+    "level": 2,
+    "label": "moderate",
+    "advice": "Heightened avalanche conditions on specific terrain features. Evaluate snow and terrain carefully; identify features of concern."
+   },
+   "notes": []
+  },
+  {
+   "id": "eldora",
+   "name": "Eldora",
+   "state": "CO",
+   "region": "Rockies",
+   "timezone": "America/Denver",
+   "depthLabel": "Base",
+   "access": "Via Nederland. No reservations. Solo drivers can be charged on weekends, holiday periods and weekdays with 10\"+ of new snow; cars with 2+ people park free.",
+   "links": {
+    "report": "https://www.eldora.com/the-mountain/current-conditions/snow-report-weather/",
+    "webcams": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
+    "openSnow": "https://opensnow.com/location/eldora/snow-summary",
+    "parking": "https://www.eldora.com/the-mountain/questions/getting-to-eldora/",
+    "roads": "https://www.cotrip.org/"
+   },
+   "status": "fresh",
+   "reportedAt": "2026-12-30T12:33:00.000Z",
+   "stampKind": "published",
+   "metrics": {
+    "new24h": 0,
+    "new48h": 0,
+    "new7d": 1,
+    "season": 29,
+    "depth": 20,
+    "summitDepth": null,
+    "surface": null,
+    "lifts": {
+     "open": 8,
+     "total": 10
+    },
+    "trails": {
+     "open": 24,
+     "total": 63,
+     "counted": true
+    },
+    "parks": null,
+    "glades": {
+     "open": 0,
+     "total": 11
+    }
+   },
+   "major": [
+    {
+     "name": "Alpenglow",
+     "status": "open"
+    },
+    {
+     "name": "Corona",
+     "status": "open"
+    },
+    {
+     "name": "Indian Peaks",
+     "status": "closed"
+    },
+    {
+     "name": "Caribou",
+     "status": "open"
+    }
+   ],
+   "derived": [],
+   "lastSignificant": null,
+   "trackingSince": "2026-12-30",
+   "context": null,
+   "weather": {
+    "overnightLow": 24,
+    "nextHigh": 37,
+    "days": [
+     {
+      "name": "Thursday",
+      "date": "2026-12-31",
+      "high": 37,
+      "low": 24,
+      "wind": 15,
+      "text": "Mostly Sunny"
+     },
+     {
+      "name": "New Year's",
+      "date": "2027-01-01",
+      "high": 43,
+      "low": 25,
+      "wind": 9,
+      "text": "Sunny"
+     },
+     {
+      "name": "Saturday",
+      "date": "2027-01-02",
+      "high": 39,
+      "low": 21,
+      "wind": 33,
+      "text": "Partly Sunny then Light Snow"
+     }
+    ],
+    "trend": "Freeze-thaw on 3 of the next 3 days",
+    "maxWind": 33,
+    "nextSnow": {
+     "name": "Saturday",
+     "chance": 80
+    },
+    "elevationFt": 9500,
+    "updatedAt": "2026-12-30T18:45:57+00:00",
+    "url": "https://forecast.weather.gov/MapClick.php?lat=39.9372&lon=-105.596"
+   },
+   "avalanche": {
+    "center": "Colorado Avalanche Information Center",
+    "url": "https://avalanche.state.co.us/",
+    "level": 2,
+    "label": "moderate",
+    "advice": "Heightened avalanche conditions on specific terrain features. Evaluate snow and terrain carefully; identify features of concern."
+   },
+   "notes": []
+  }
+ ]
+}
