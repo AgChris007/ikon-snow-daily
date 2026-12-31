@@ -114,9 +114,9 @@
    "season": 162
   },
   "2026-12-31": {
-   "new24h": 2,
-   "depth": 58,
-   "season": 166
+   "new24h": 3,
+   "depth": 57,
+   "season": 167
   }
  },
  "snowbasin": {
@@ -244,6 +244,11 @@
    "new24h": 3,
    "depth": 44,
    "season": 69
+  },
+  "2026-12-31": {
+   "new24h": 4,
+   "depth": 47,
+   "season": 103
   }
  },
  "alyeska": {
@@ -260,9 +265,9 @@
    "season": 150
   },
   "2026-12-31": {
-   "new24h": 16,
-   "depth": 58,
-   "season": 150
+   "new24h": 14,
+   "depth": 65,
+   "season": 176
   }
  },
  "mammoth": {
@@ -514,9 +519,9 @@
    "season": 90
   },
   "2026-12-31": {
-   "new24h": 0.5,
-   "depth": 25,
-   "season": 91
+   "new24h": 1.5,
+   "depth": 26,
+   "season": 92
   }
  },
  "banff-sunshine": {
@@ -538,9 +543,9 @@
    "season": 36
   },
   "2026-12-31": {
-   "new24h": 0,
+   "new24h": 0.5,
    "depth": 14,
-   "season": 36
+   "season": 37
   }
  },
  "revelstoke": {
@@ -550,9 +555,9 @@
    "season": 164
   },
   "2026-12-31": {
-   "new24h": 3,
+   "new24h": 5,
    "depth": 59,
-   "season": 167
+   "season": 169
   }
  },
  "panorama": {
@@ -574,7 +579,7 @@
    "season": 105
   },
   "2026-12-31": {
-   "new24h": 5.5,
+   "new24h": 4.5,
    "depth": 54,
    "season": 108
   }
