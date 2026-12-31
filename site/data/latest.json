@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "snapshotDate": "2026-12-30",
- "generatedAt": "2026-12-31T01:46:09.130Z",
+ "generatedAt": "2026-12-31T02:04:51.350Z",
  "resorts": [
   {
    "id": "winter-park",
@@ -19,7 +19,7 @@
     "roads": "https://www.cotrip.org/"
    },
    "status": "fresh",
-   "reportedAt": "2026-12-31T01:39:09.416Z",
+   "reportedAt": "2026-12-31T02:00:17.035Z",
    "stampKind": "feed",
    "metrics": {
     "new24h": 0,
@@ -136,7 +136,7 @@
     "roads": "https://www.cotrip.org/"
    },
    "status": "fresh",
-   "reportedAt": "2026-12-31T01:39:16.685Z",
+   "reportedAt": "2026-12-31T02:00:22.041Z",
    "stampKind": "feed",
    "metrics": {
     "new24h": 0,
@@ -375,7 +375,7 @@
     "roads": "https://www.cotrip.org/"
    },
    "status": "fresh",
-   "reportedAt": "2026-12-31T01:38:27.340Z",
+   "reportedAt": "2026-12-31T02:00:09.368Z",
    "stampKind": "feed",
    "metrics": {
     "new24h": 0,
