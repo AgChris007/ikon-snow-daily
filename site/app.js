@@ -50,14 +50,22 @@ function card(r) {
 const cell = v => v == null ? '<span class="muted">n/r</span>' : v;
 const table = rs => `<div class="tablewrap" tabindex="0" role="region" aria-label="Resort table, scrolls sideways"><table><thead><tr><th scope="col">Resort</th><th scope="col">24h</th><th scope="col">48h</th><th scope="col">7 days</th><th scope="col">Depth</th><th scope="col">Season</th><th scope="col">Lifts</th><th scope="col">Runs</th><th scope="col">Report</th></tr></thead><tbody>${rs.map(r => `<tr><th scope="row"><span class="nm">${star(r)}${esc(r.name)}</span></th><td>${cell(inches(r.metrics.new24h))}</td><td>${cell(inches(r.metrics.new48h))}</td><td>${cell(inches(r.metrics.new7d))}</td><td>${cell(inches(r.metrics.depth))}</td><td>${cell(inches(r.metrics.season))}</td>${['lifts', 'trails'].map(k => `<td>${r.metrics[k] ? `${r.metrics[k].open}${r.metrics[k].total ? `/${r.metrics[k].total}` : ''}` : cell(null)}</td>`).join('')}<td>${r.status === 'fresh' || r.status === 'link' ? link(r.links.report, r.status === 'link' ? 'Official only' : 'Official') : '<span class="tag">Not current</span>'}</td></tr>`).join('')}</tbody></table></div><p class="muted small">n/r means not reported by the resort.</p>`;
 
+let mapUI = null, mapLoading = null;
+async function showMap() {
+  try {
+    mapLoading ??= import('./map.js').then(m => m.createMap({ root: $('#mapview'), esc, val, isFav: id => state.favs.has(id), card, by: load('mapBy', 'new24h'), onBy: k => save('mapBy', k) }));
+    mapUI = await mapLoading; if (state.view === 'map') mapUI.update(visible(), state.data.resorts);
+  } catch { mapLoading = null; if (state.view === 'map') { $('#mapview').hidden = true; $('#list').innerHTML = '<div class="empty"><p>The map couldn\'t load. Check your connection and try again.</p><button class="btn" type="button" data-view="map">Try again</button></div>'; } }
+}
 function render() {
   if (!state.data) return;
+  const onMap = state.view === 'map'; document.body.classList.toggle('on-map', onMap); $('#sortField').hidden = onMap; $('#mapview').hidden = !onMap;
   const rs = visible(), all = state.data.resorts;
-  $('#list').innerHTML = rs.length ? (state.view === 'table' ? table(rs) : `<div class="cards">${rs.map(card).join('')}</div>`) : `<div class="empty"><p>${state.filters.has('fav') && !state.favs.size ? 'No favorites yet. Tap the star on a resort to pin it to the top.' : 'No resorts match these filters today.'}</p><button class="btn" type="button" data-clear>Clear filters</button></div>`;
-  $('#count').textContent = `Showing ${rs.length} of ${all.length} resorts${state.favs.size ? ', favorites first' : ''}`;
+  $('#list').innerHTML = rs.length ? (onMap ? '' : state.view === 'table' ? table(rs) : `<div class="cards">${rs.map(card).join('')}</div>`) : `<div class="empty"><p>${state.filters.has('fav') && !state.favs.size ? 'No favorites yet. Tap the star on a resort to pin it to the top.' : 'No resorts match these filters today.'}</p><button class="btn" type="button" data-clear>Clear filters</button></div>`;
+  $('#count').textContent = `Showing ${rs.length} of ${all.length} resorts${state.favs.size && !onMap ? ', favorites first' : ''}`;
   document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', state.filters.has(b.dataset.filter)));
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', state.view === b.dataset.view));
-  $('#sort').value = state.sort;
+  $('#sort').value = state.sort; if (onMap) showMap();
 }
 function renderTop() {
   const d = state.data, rs = d.resorts, old = Date.now() - Date.parse(d.generatedAt) > 26 * 36e5;
@@ -87,7 +95,7 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { const id = e.target.dataset?.more; if (id) e.target.open ? state.open.add(id) : state.open.delete(id); }, true);
 $('#sort').onchange = e => { state.sort = e.target.value; save('sort', state.sort); render(); };
 $('#q').oninput = e => { state.q = e.target.value; render(); };
-$('#region').onchange = e => { state.region = e.target.value; render(); };
+$('#region').onchange = e => { state.region = e.target.value; render(); if (state.view === 'map') mapUI?.fit(); };
 $('#storeNote').textContent = persistent ? 'Favorites are saved on this device only. Export a file to move them to another one.' : 'This browser isn\'t saving favorites, so they reset when you reload. Export a file to keep them.';
 $('#export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'ikon-snow-daily', favorites: [...state.favs] }, null, 1)], { type: 'application/json' })); a.download = 'ikon-snow-favorites.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); $('#backupMsg').textContent = 'Favorites exported.'; };
 $('#import').onclick = () => $('#file').click();

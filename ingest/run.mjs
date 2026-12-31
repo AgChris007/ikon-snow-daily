@@ -97,7 +97,7 @@ async function weather(r) {
 
 async function build(r) {
   const prev = prevById[r.id], notes = [], now = new Date(), localDay = denverParts(now, r.timezone).date;
-  const base = { id: r.id, name: r.name, state: r.state, region: r.region, timezone: r.timezone, tzName: r.tzName, depthLabel: r.depthLabel, snowAt: r.snowAt, liftNote: r.liftNote, access: r.access, links: { report: r.url, ...r.links } };
+  const base = { id: r.id, name: r.name, state: r.state, region: r.region, lat: r.lat, lon: r.lon, timezone: r.timezone, tzName: r.tzName, depthLabel: r.depthLabel, snowAt: r.snowAt, liftNote: r.liftNote, access: r.access, links: { report: r.url, ...r.links } };
   let entry, p = null;
   if (r.adapter === 'link') entry = { ...base, status: 'link', why: r.why, reportedAt: null, metrics: {}, major: [] };
   else {
