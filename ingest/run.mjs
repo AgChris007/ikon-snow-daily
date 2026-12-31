@@ -3,12 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { RESORTS } from './resorts.mjs';
-import { parsePowdr, parseMtnfeed, sanity, summarizeForecast, summarizeDaily, dangerAt, derive, denverParts, tidyLift, isComplete, settle } from './parse.mjs';
+import { parsePowdr, parseMtnfeed, sanity, summarizeForecast, summarizeDaily, dangerAt, derive, denverParts, tidyLift, isComplete, keepsHistory, settle } from './parse.mjs';
 import { SITES, parseSite, collect } from './sites.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LATEST = path.join(root, 'site/data/latest.json'), HISTORY = path.join(root, 'site/data/history.json');
-const UA = 'IkonSnowDaily/0.1 (personal use; one daily check)', WORKERS = 4;
+const UA = 'IkonSnowDaily/0.1 (personal use; three checks a day)', WORKERS = 4;
 const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return d; } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const line = e => String(e.message).split('\n')[0];
@@ -103,7 +103,7 @@ async function build(r) {
       const earlier = prev?.checkedAt && denverParts(new Date(prev.checkedAt), r.timezone).date === localDay ? prev : null;
       const offHours = settle(p, earlier, now, r.timezone, !['mtnfeed', 'powdr'].includes(r.adapter) && r.majorLifts);
       const hist = (history[r.id] ??= {}), extra = derive(p, hist, localDay);
-      if (status === 'fresh') hist[localDay] = { new24h: p.new24h, depth: p.depth, season: p.season };
+      if (status === 'fresh' && keepsHistory(hist[localDay], now, r.timezone)) hist[localDay] = { new24h: p.new24h, depth: p.depth, season: p.season };
       const { liftList, reportedAt, stampKind, ...metrics } = p;
       const major = r.majorLifts.map(n => { const l = liftList.find(x => x.name === n); if (!l) notes.push(`lift "${n}" not found`); return { name: tidyLift(n), status: l?.status ?? 'unknown' }; });
       entry = { ...base, status, checkedAt: now.toISOString(), reportedAt, stampKind, ...(offHours && { offHours }), metrics, major, ...extra };

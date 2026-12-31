@@ -123,7 +123,7 @@ export function derive(p, hist, today) {
   const derived = [];
   if (p.new48h == null && sum(2) != null) { p.new48h = sum(2); derived.push('new48h'); }
   if (p.new7d == null && sum(7) != null) { p.new7d = sum(7); derived.push('new7d'); }
-  const all = { ...hist, [today]: { new24h: p.new24h } }, dates = Object.keys(all).sort();
+  const all = { ...hist, [today]: { new24h: Math.max(p.new24h ?? 0, hist[today]?.new24h ?? 0) } }, dates = Object.keys(all).sort();
   const sig = dates.filter(d => all[d].new24h >= 4).pop();
   let context = null;
   if (p.new24h > 0) { const bigger = dates.filter(d => d < today && all[d].new24h >= p.new24h).pop(); const since = bigger ?? dates[0]; const n = Math.round((Date.parse(today) - Date.parse(since)) / 864e5); if (n >= 7) context = `Most in 24 hours in ${n} days of tracking`; }
@@ -138,6 +138,8 @@ export function isComplete(prev, now, tz) {
   const c = dayAnd(prev.checkedAt, tz); if (c.date !== dayAnd(now, tz).date) return false;
   return c.hour >= 11 || (c.hour >= 9 && prev.metrics.lifts?.open > 0);
 }
+// Daily totals are added up from saved mornings, so an evening check must not replace the day's saved number.
+export const keepsHistory = (saved, now, tz) => saved?.new24h == null || denverParts(now, tz).hour < 16;
 // Many resorts flip every lift to "closed" outside skiing hours. Keep the day's earlier count, or flag the numbers. Returns true when flagged.
 export function settle(p, earlier, now, tz, liveMajors) {
   const { hour, minute } = denverParts(now, tz), h = hour + minute / 60;

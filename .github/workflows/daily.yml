@@ -1,10 +1,12 @@
 name: Daily snow report
 on:
-  schedule: # 8:05 AM Mountain in winter/summer, then two later passes for West Coast and Alaska; the script skips early or finished runs
-    - cron: '5 14 * * *'
-    - cron: '5 15 * * *'
-    - cron: '5 17 * * *'
-    - cron: '40 19 * * *'
+  schedule: # ready by about 7 AM, 1 PM and 10 PM Central; five minutes early because GitHub is busiest on the hour
+    - cron: '55 6 * * *'
+      timezone: America/Chicago
+    - cron: '55 12 * * *'
+      timezone: America/Chicago
+    - cron: '55 21 * * *'
+      timezone: America/Chicago
   workflow_dispatch:
     inputs:
       force: { description: Pull again even if today is complete, type: boolean, default: true }
@@ -24,7 +26,7 @@ jobs:
       - run: | # the browser download occasionally hangs, so cap it and try again
           timeout -k 10 180 npx playwright install --with-deps chromium || timeout -k 10 240 npx playwright install --with-deps chromium
       - run: npm test
-      - run: npm run ingest -- ${{ inputs.force && '--force' || '' }} || test $? -eq 2 # 2 = some resorts kept their last good report
+      - run: npm run ingest -- ${{ (github.event_name == 'schedule' || inputs.force) && '--force' || '' }} || test $? -eq 2 # 2 = some resorts kept their last good report
       - run: |
           git config user.name snow-bot; git config user.email snow-bot@users.noreply.github.com
           git add site/data; git diff --cached --quiet || (git commit -m "Daily report" && git push)
