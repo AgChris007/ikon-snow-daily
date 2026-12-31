@@ -114,9 +114,9 @@
    "season": 162
   },
   "2026-12-31": {
-   "new24h": 3,
-   "depth": 57,
-   "season": 167
+   "new24h": 6,
+   "depth": 60,
+   "season": 170
   }
  },
  "snowbasin": {
@@ -186,8 +186,8 @@
    "season": null
   },
   "2026-12-31": {
-   "new24h": 3,
-   "depth": 37,
+   "new24h": "2",
+   "depth": null,
    "season": null
   }
  },
@@ -199,7 +199,7 @@
   },
   "2026-12-31": {
    "new24h": 0,
-   "depth": 32,
+   "depth": 31,
    "season": null
   }
  },
@@ -248,7 +248,7 @@
   "2026-12-31": {
    "new24h": 4,
    "depth": 47,
-   "season": 103
+   "season": 73
   }
  },
  "alyeska": {
@@ -256,6 +256,11 @@
    "new24h": 1,
    "depth": 76,
    "season": 356
+  },
+  "2026-12-31": {
+   "new24h": 10,
+   "depth": 82,
+   "season": 366
   }
  },
  "palisades": {
@@ -555,7 +560,7 @@
    "season": 164
   },
   "2026-12-31": {
-   "new24h": 5,
+   "new24h": 5.5,
    "depth": 59,
    "season": 169
   }
@@ -579,8 +584,8 @@
    "season": 105
   },
   "2026-12-31": {
-   "new24h": 4.5,
-   "depth": 54,
+   "new24h": 4,
+   "depth": 53,
    "season": 108
   }
  },
@@ -591,9 +596,9 @@
    "season": 123
   },
   "2026-12-31": {
-   "new24h": 4,
-   "depth": 85,
-   "season": 127
+   "new24h": 6,
+   "depth": 81,
+   "season": 129
   }
  },
  "silverstar": {
@@ -616,7 +621,7 @@
   },
   "2026-12-31": {
    "new24h": 4,
-   "depth": 42,
+   "depth": 41,
    "season": null
   }
  },
