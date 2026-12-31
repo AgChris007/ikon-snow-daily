@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { RESORTS } from './resorts.mjs';
 import { parsePowdr, parseMtnfeed, sanity, summarizeForecast, summarizeDaily, dangerAt, derive, denverParts, tidyLift, isComplete, keepsHistory, settle } from './parse.mjs';
-import { SITES, parseSite, collect } from './sites.mjs';
+import { SITES, parseSite, collect, applyStation } from './sites.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LATEST = path.join(root, 'site/data/latest.json'), HISTORY = path.join(root, 'site/data/history.json');
@@ -60,7 +60,11 @@ const adapters = {
 async function site(r) {
   const pages = []; for (const u of [r.url, ...(r.morePages ?? [])]) pages.push(await capture(u, u === r.url ? SITES[r.adapter].ready : /./));
   const lists = {}; for (const { lists: l } of pages) for (const [k, v] of Object.entries(l)) if (Array.isArray(v) ? v.length || !lists[k] : v || !(k in lists)) lists[k] = v;
-  return parseSite(pages.map(x => x.text), lists, r, new Date());
+  const p = parseSite(pages.map(x => x.text), lists, r, new Date()); if (!r.station) return p;
+  let stations = null, wide = null;
+  try { stations = (await capture(r.station.url, /Base Depth/i)).lists.stations; } catch { console.warn(`  ${r.id}: station page unavailable`); }
+  if (!stations?.find(s => s.name === r.station.name)?.cells.length) try { wide = (await get(r.station.wide, true)).currentConditions.resortLocations.location[0]; } catch { console.warn(`  ${r.id}: resort-wide numbers unavailable`); }
+  return applyStation(p, stations, wide, r.station.name);
 }
 
 const force = process.argv.includes('--force'), only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',');
@@ -104,9 +108,9 @@ async function build(r) {
       const offHours = settle(p, earlier, now, r.timezone, !['mtnfeed', 'powdr'].includes(r.adapter) && r.majorLifts);
       const hist = (history[r.id] ??= {}), extra = derive(p, hist, localDay);
       if (status === 'fresh' && keepsHistory(hist[localDay], now, r.timezone)) hist[localDay] = { new24h: p.new24h, depth: p.depth, season: p.season };
-      const { liftList, reportedAt, stampKind, ...metrics } = p;
+      const { liftList, reportedAt, stampKind, snowNote, ...metrics } = p;
       const major = r.majorLifts.map(n => { const l = liftList.find(x => x.name === n); if (!l) notes.push(`lift "${n}" not found`); return { name: tidyLift(n), status: l?.status ?? 'unknown' }; });
-      entry = { ...base, status, checkedAt: now.toISOString(), reportedAt, stampKind, ...(offHours && { offHours }), metrics, major, ...extra };
+      entry = { ...base, status, checkedAt: now.toISOString(), reportedAt, stampKind, ...(snowNote && { snowNote }), ...(offHours && { offHours }), metrics, major, ...extra };
       if (process.env.LISTS) console.log(`LIST ${r.id}: ${liftList.map(l => `${l.name}=${l.status}`).join('; ')}`);
     } else if (prev?.metrics && prev.status !== 'missing') {
       const sameDay = prev.status === 'fresh' && prev.checkedAt && denverParts(new Date(prev.checkedAt), r.timezone).date === localDay;

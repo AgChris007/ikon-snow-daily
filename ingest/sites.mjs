@@ -84,6 +84,13 @@ export function parseSite(texts, lists, r, now) {
     surface: o.surface ? o.surface.trim().toLowerCase() : null,
     reportedAt: s?.at ?? now.toISOString(), stampKind: !s ? 'checked' : s.dateOnly ? 'date' : kind ?? 'published' };
 }
+// Uses one named snow station's numbers. If it is offline, falls back to the resort-wide figures so the two are never mixed.
+export function applyStation(p, stations, wide, station) {
+  const s = stations?.find(x => x.name === station), n = l => { const m = s?.cells.find(c => c.label === l)?.value.match(/^(\d+(?:\.\d+)?)["”]?$/); return m ? +m[1] : null; };
+  if (n('Last 24 Hours') != null) return Object.assign(p, { new24h: n('Last 24 Hours'), new48h: n('Last 2 Days'), new7d: n('Last 7 Days'), depth: n('Base Depth'), depthMax: null, snowNote: `Snowfall and depth measured at ${station}` });
+  const w = k => wide?.[k]?.inches ?? null;
+  return Object.assign(p, { new24h: w('snow24Hours') ?? p.new24h, new48h: w('snow48Hours') ?? p.new48h, new7d: w('snow7Days') ?? p.new7d, depth: w('base') ?? p.depth, snowNote: `${station} is unavailable, so these are resort-wide numbers` });
+}
 // Runs inside the page. Collects lift rows whose status is an icon or attribute rather than text.
 export function collect() {
   const st = s => /scheduled|expected|projected/i.test(s) ? 'scheduled' : /hold|standby/i.test(s) ? 'hold' : /open/i.test(s) ? 'open' : /clos/i.test(s) ? 'closed' : 'unknown';
@@ -97,6 +104,7 @@ export function collect() {
     statusLifts: uniq(all('.lifts-runs__header', e => { const s = e.querySelector('.lift-status'); return s && { name: txt(e.querySelector('h2')), status: st(txt(s)) }; })),
     nodeLifts: uniq(all('.node-type-lift', e => ({ name: txt(e.querySelector('.name span')), status: e.querySelector('.status .icon-open') ? 'open' : e.querySelector('.status .icon-close') ? 'closed' : 'unknown' }))),
     svgLifts: uniq(all('table tr', e => { if (e.closest('table').querySelector('th')?.textContent !== 'Lift') return; const h = e.querySelector('td.status')?.innerHTML; return h && { name: txt(e.querySelector('td.name')), status: /8BC53F/i.test(h) ? 'open' : /D0021B/i.test(h) ? 'closed' : 'unknown' }; })),
+    stations: all('[role=tabpanel]', e => ({ name: txt(document.getElementById(e.getAttribute('aria-labelledby'))), cells: [...e.querySelectorAll('.grid > div')].map(c => ({ value: txt(c.children[0]), label: txt(c.children[1]) })) })),
     stampText: txt(document.querySelector('.lifts-runs__timestamp')) || null
   };
 }
