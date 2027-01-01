@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ikon Snow Daily</title>
-<meta name="description" content="Daily snow, lifts and runs from official Ikon Pass resort reports.">
+<meta name="description" content="Daily snow, lifts and runs from official reports for Ikon Pass, Epic Pass and independent resorts.">
 <meta name="theme-color" content="#F4F3EE">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./styles.css">
@@ -23,6 +23,7 @@
     <input id="q" type="search" autocomplete="off" aria-label="Find a resort by name, state or province" placeholder="Find a resort or state">
     <select id="show" aria-label="Show"><option value="">All resorts</option></select>
     <div class="seg" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>
+    <div class="passes" role="group" aria-label="Show resorts by pass"><button type="button" data-pass="ikon" aria-pressed="true">Ikon</button><button type="button" data-pass="epic" aria-pressed="true">Epic</button><button type="button" data-pass="independent" aria-pressed="true">Independent</button></div>
   </section>
   <p id="count" class="muted small" aria-live="polite"></p>
   <section id="list" aria-label="Resorts"></section>
@@ -49,9 +50,9 @@
   <details class="panel"><summary>About the numbers</summary><div class="pad muted">
     <p>Snow, depth, lifts and runs come from each resort's own report. Forecasts come from the National Weather Service in the U.S. and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> in Canada. Avalanche danger comes from <a href="https://avalanche.org/" target="_blank" rel="noopener noreferrer">Avalanche.org</a> centers, <a href="https://avalanche.ca/" target="_blank" rel="noopener noreferrer">Avalanche Canada</a> and Parks Canada.</p>
     <p>"Not reported" means the resort doesn't publish that number. Missing 48-hour and 7-day totals are filled in once enough daily reports have been saved.</p>
-    <p>Everything is shown in inches and Fahrenheit. Canadian figures are converted from centimeters. Camelback, Snowshoe and Blue Mountain (Pennsylvania) can't be read automatically, so their entries link to the official report.</p>
-    <p>Ski patrol numbers, acreage, trail maps and parking come from each resort's own site and were last checked December 31, 2026. In an emergency, call 911 if ski patrol doesn't answer. Patrol lines are usually staffed only while lifts are running.</p>
-    <p>Always check the resort and avalanche center before you travel. Not affiliated with Ikon Pass or any resort.</p></div></details>
+    <p>Everything is shown in inches and Fahrenheit. Canadian figures are converted from centimeters. Kicking Horse, Kimberley, Nakiska and Mont-Sainte-Anne can't be read automatically, so their entries link to the official report. Ski Cooper posts its report as a picture, so its numbers are read from that image.</p>
+    <p>Ski patrol numbers, acreage, trail maps and parking come from each resort's own site and were last checked January 1, 2027. In an emergency, call 911 if ski patrol doesn't answer. Patrol lines are usually staffed only while lifts are running.</p>
+    <p>Always check the resort and avalanche center before you travel. Not affiliated with Ikon Pass, Epic Pass or any resort.</p></div></details>
 </div></dialog>
 <dialog id="viewer" aria-labelledby="viewerTitle"><div class="viewbar"><h2 id="viewerTitle"></h2><button id="viewerClose" class="btn icon" type="button" aria-label="Close trail map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="viewerNote" role="status"></p><div id="viewerMap"></div></dialog>
 <script type="module" src="./app.js"></script>

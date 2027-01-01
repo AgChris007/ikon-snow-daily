@@ -37,8 +37,8 @@ jobs:
     needs: check
     if: needs.check.outputs.needed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    timeout-minutes: 40
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
         with: { ref: main } # a run that waited in line must start from the latest version
@@ -47,6 +47,7 @@ jobs:
       - run: npm ci
       - run: | # the browser download occasionally hangs, so cap it and try again
           timeout -k 10 180 npx playwright install --with-deps chromium || timeout -k 10 240 npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y tesseract-ocr || true # reads Ski Cooper's picture report; without it only that resort is affected
       - run: npm test
       - run: npm run ingest -- ${{ (github.event_name == 'schedule' || inputs.force) && '--force' || '' }} || test $? -eq 2 # 2 = some resorts kept their last good report
       - run: |
@@ -57,3 +58,11 @@ jobs:
         with: { path: site }
       - id: d
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.d.outcome == 'failure' # GitHub sometimes loses the first upload, so send it again under a new name
+        uses: actions/upload-pages-artifact@v3
+        with: { path: site, name: github-pages-retry }
+      - id: d2
+        if: steps.d.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with: { artifact_name: github-pages-retry }

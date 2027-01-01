@@ -46,9 +46,21 @@ const boyne = ([t], { boyneLifts }) => { const s = l => either(t, l), head = fra
     lifts, trails: frac(t, /Trails(?: Open)?\|(\d+)\|of (\d+)/i) ?? frac(t, /(\d+) of (\d+) Trails Open/i), parks: frac(t, /Parks\|(\d+)\|of (\d+)/i) ?? frac(t, /(\d+) of (\d+) Parks Open/i), liftList: boyneLifts }; };
 function range(t, label) { const m = t.match(new RegExp(`${label}\\s*\\|\\s*${NUM}`, 'i')); return { depth: val(m), depthMax: m?.[2] ? toInches(+m[2], m[3]) : null }; }
 
+// Vail Resorts pages carry their numbers as page data: snow on one page, lifts and trails on the other.
+const vail = ([, t = ''], { vailSnow: s, vailFeed: f }) => {
+  if (!s) throw new Error('no snow data on the page');
+  const n = k => (/^\d+(\.\d+)?$/.test(s[k]?.Inches ?? '') ? +s[k].Inches : null), runs = (f?.trails ?? []).length ? { open: f.trails.filter(Boolean).length, total: f.trails.length } : null;
+  const head = l => frac(t, new RegExp(`(?:^|\\|)(\\d+) ?\\/ ?(\\d+)\\|${l} OPEN`, 'i')), trails = head('TRAILS') ?? runs, list = (f?.lifts ?? []).map(l => ({ name: l.name, status: lift(l.status) }));
+  return { when: s.LastUpdatedText?.replace(/^Updated /, ''), new24h: n('TwentyFourHourSnowfall'), new48h: n('FortyEightHourSnowfall'), new7d: n('SevenDaySnowfall'), season: n('CurrentSeason'), depth: n('BaseDepth') === 0 && trails?.open ? null : n('BaseDepth'), surface: s.OverallSnowConditions, lifts: head('LIFTS') ?? tally(list), trails, liftList: list };
+};
 const ACC = { // name -> { pages, ready, parse }
   aspen: { ready: /(Lifts Open[\s\S]*){4}/i, parse: aspen },
   boyne: { ready: /Snow (24|48) Hrs/i, parse: boyne },
+  vail: { ready: /Base\|? ?Depth/i, parse: vail },
+  telluride: { ready: /lifts open/i, parse: ([t], { telLifts }) => ({ when: t.match(/Last Updated: ([^|]+)/i)?.[1], new24h: after(t, 'Last 24 hours'), new48h: after(t, 'Last 48 hours'), new7d: after(t, 'Last 7 days'), season: after(t, 'Season total'), depth: after(t, 'Snow depth'), surface: t.match(/Current snow condition\|([^|]+)/i)?.[1], lifts: frac(t, /(\d+)\/(\d+)\|lifts open/i), trails: frac(t, /(\d+)\/(\d+)\|trails open/i), liftList: telLifts }) },
+  monarch: { ready: /Lifts Open/i, parse: ([t]) => { const m = t.match(/((?:\d+(?:\.\d+)?["”]~)+\d+(?:\.\d+)?["”])\|(Overnight~[^|]+)/i), vals = m?.[1].split('~').map(parseFloat) ?? [], names = m?.[2].toLowerCase().split('~').map(s => s.trim()) ?? [], n = l => vals[names.indexOf(l)]; return { when: t.match(/Last Updated: ([^|]+)/i)?.[1], new24h: n('24 hours'), new48h: n('48 hours'), new7d: n('7 days'), depth: n('base'), season: n('season total'), lifts: frac(t, /Lifts Open: (\d+) of (\d+)/i), trails: frac(t, /Trails Open: (\d+) of (\d+)/i), liftList: rows(upTo(t, /LIFT NAME~STATUS/i), /\|([^|~]+)~(Open|Closed|On Hold|Hold|Delayed|Scheduled)(?=[|~]|$)/gi) }; } },
+  purgatory: { ready: /Base Depth/i, parse: ([t]) => { const snowDay = t.match(/Snowfall totals updated: (\w+ \d+)/i)?.[1], when = t.match(/Report updated: ([^|]+)/i)?.[1]; return { when, new24h: before(t, '24 Hr'), new7d: before(t, '7 Day'), depth: before(t, 'Base Depth'), season: before(t, 'Season Total'), lifts: frac(t, /(\d+)\|of (\d+)\|Lifts Open/i), trails: frac(t, /(\d+)\|of (\d+)\|Trails Open/i), ...(snowDay && when && !when.startsWith(snowDay) && { snowNote: `The resort last updated its snowfall totals ${snowDay}` }) }; } },
+  fernie: { ready: /LIFTS OPERATING/i, parse: ([t]) => { const d = t.match(/([A-Z]+ \d{1,2}, \d{4}) ?\| ?(\d{1,2}:\d\d ?[ap]m)/i), list = [...upTo(t, /LIVE LIFT STATUS/i, /Lift status is updated|TERRAIN STATUS/i).matchAll(/\|(OPEN|CLOSED|ON HOLD|HOLD|STANDBY)~([^|~]+)/gi)].map(m => ({ name: title(m[2].trim()), status: lift(m[1]) })), up = grab(t, /\|(\d+)\|LIFTS OPERATING/i), run = grab(t, /\|(\d+)\|OPEN RUNS/i); return { when: d && `${d[1]} ${d[2]}`, new24h: before(t, 'LAST 24 HOURS'), new48h: before(t, 'LAST 48 HOURS'), new7d: before(t, 'LAST 7 DAYS'), depth: before(t, 'BASE'), season: before(t, 'THIS SEASON'), lifts: up != null && list.length >= up ? { open: up, total: list.length } : only(up), trails: only(run), liftList: list }; } },
   alta: { ready: /SEASON/, parse: ([t], { altaLifts }) => ({ new24h: grab(t, /24\|HOURS\|([\d.]+)\|?["”]/), depth: grab(t, /BASE\|DEPTH\|([\d.]+)["”]/), season: grab(t, /SEASON\|TOTAL\|([\d.]+)["”]/), lifts: tally(altaLifts), liftList: altaLifts }) },
   jackson: { ready: /LIFTS (SCHEDULED|OPEN)/, parse: ([t]) => { const d = t.match(/SNOW DEPTH\|(\d+)"\|(\d+)"/) ?? []; return { when: t.match(/Updated ([^|]+)/)?.[1], new24h: after(t, 'Past 24 Hours'), new48h: after(t, '48 HOURS'), season: after(t, 'Season Totals'), depth: d[2] && +d[2], summitDepth: d[1] && +d[1], lifts: planned(frac(t, /(\d+)\|\/\|(\d+)\|LIFTS/), /LIFTS SCHEDULED/.test(t)), trails: frac(t, /(\d+)\|\/\|(\d+)\|TRAILS OPEN/), parks: frac(t, /(\d+)\|\/\|(\d+)\|TERRAIN PARKS/), liftList: rows(upTo(t, /Lift Status Report/, /LIFTS (SCHEDULED|OPEN)/), /\|([A-Z][A-Za-z' ]+)\|(OPEN|CLOSED|SCHEDULED|ON HOLD|DELAYED)(?=\|)/g) }; } },
   sinclair: { ready: /Lifts Open/i, parse: ([t]) => { const s = upTo(t, /Snow Report\|(Overnight|Since)/, /\|Conditions\|/); return { when: t.match(/Last Updated: ([^|]+)/)?.[1], new24h: after(s, '24 hours'), new48h: after(s, '48 hours'), new7d: after(s, '7 days'), season: after(s, 'Season'), depth: after(s, 'Base'), lifts: frac(t, /(\d+) \/ (\d+) Lifts Open/), trails: frac(t, /\|(\d+) \/ (\d+) (?:Trails )?Open\b/), liftList: rows(t, /\|([^|~]+)\|[^|~]+\|Lift (Open|On Hold|Closed|Scheduled|Expected)/g) }; } },
@@ -70,6 +82,7 @@ const ACC = { // name -> { pages, ready, parse }
 };
 // Outside skiing hours the headline drops to 0 while the lift list still shows what is scheduled, so take the higher.
 function best(head, list) { const l = tally(list ?? []); if (!head || !l) return head ?? l; return l.open > head.open && l.total >= head.total * .8 ? { ...l, open: Math.min(l.open, head.total), total: head.total } : head; }
+const title = s => s.toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
 const planned = (f, yes) => (f && yes ? { ...f, planned: true } : f); // the resort is listing what it plans to open
 const only = n => (n == null ? null : { open: n, total: null }); // the resort gives a count but no total
 function grab(t, re) { const m = t.match(re); return m ? Number(m[1]) : null; }
@@ -105,6 +118,9 @@ export function collect() {
     nodeLifts: uniq(all('.node-type-lift', e => ({ name: txt(e.querySelector('.name span')), status: e.querySelector('.status .icon-open') ? 'open' : e.querySelector('.status .icon-close') ? 'closed' : 'unknown' }))),
     svgLifts: uniq(all('table tr', e => { if (e.closest('table').querySelector('th')?.textContent !== 'Lift') return; const h = e.querySelector('td.status')?.innerHTML; return h && { name: txt(e.querySelector('td.name')), status: /8BC53F/i.test(h) ? 'open' : /D0021B/i.test(h) ? 'closed' : 'unknown' }; })),
     stations: all('[role=tabpanel]', e => ({ name: txt(document.getElementById(e.getAttribute('aria-labelledby'))), cells: [...e.querySelectorAll('.grid > div')].map(c => ({ value: txt(c.children[0]), label: txt(c.children[1]) })) })),
+    telLifts: uniq(all('table tr', e => { const i = e.querySelector('td [class*="tsr-report-app-icon-"]'); return i && { name: txt(e.querySelectorAll('td')[1]), status: st(i.className) }; })),
+    vailSnow: window.FR?.snowReportData ?? null,
+    vailFeed: window.FR?.TerrainStatusFeed ? { lifts: (FR.TerrainStatusFeed.Lifts ?? []).map(l => ({ name: l.Name.trim(), status: String(l.Status) })), trails: (FR.TerrainStatusFeed.GroomingAreas ?? []).flatMap(a => (a.Trails ?? []).map(x => !!x.IsOpen)) } : null,
     stampText: txt(document.querySelector('.lifts-runs__timestamp')) || null
   };
 }

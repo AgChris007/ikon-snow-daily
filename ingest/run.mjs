@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { RESORTS } from './resorts.mjs';
 import { parsePowdr, parseMtnfeed, sanity, summarizeForecast, summarizeDaily, dangerAt, derive, denverParts, tidyLift, isComplete, keepsHistory, settle } from './parse.mjs';
+import { readCooper } from './cooper.mjs';
 import { SITES, parseSite, collect, applyStation } from './sites.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LATEST = path.join(root, 'site/data/latest.json'), HISTORY = path.join(root, 'site/data/history.json');
-const UA = 'IkonSnowDaily/0.1 (personal use; three checks a day)', WORKERS = 4;
+const UA = 'IkonSnowDaily/0.1 (personal use; three checks a day)', WORKERS = 5;
 const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return d; } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const line = e => String(e.message).split('\n')[0];
@@ -26,6 +27,14 @@ const shared = new Map(); // some resorts share one page, so read it once
 const capture = (url, ready) => { if (!shared.has(url)) shared.set(url, retry(() => page(url, ready, async p => ({ text: await bodyText(p), lists: await p.evaluate(collect) })), new URL(url).host).catch(e => { shared.delete(url); throw e; })); return shared.get(url); };
 
 const adapters = {
+  // The snow report is a picture, so fetch it and read it.
+  async cooper(r) {
+    return retry(async () => {
+      const src = await page(r.url, /Snow Report/i, p => p.evaluate(() => document.querySelector('img[alt="Snow Report"]')?.src ?? null)); if (!src) throw new Error('no report picture on the page');
+      const res = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(25000) }); if (!res.ok) throw new Error(`${res.status} report picture`);
+      return readCooper(await getBrowser(), `data:image/jpeg;base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`, r.timezone);
+    }, r.id);
+  },
   async mtnfeed(r) {
     return retry(() => page(r.url, /Season( Total)?:/i, async p => {
       const click = async loc => { await loc.click({ force: true }); await p.waitForTimeout(1200); };
@@ -97,7 +106,7 @@ async function weather(r) {
 
 async function build(r) {
   const prev = prevById[r.id], notes = [], now = new Date(), localDay = denverParts(now, r.timezone).date;
-  const base = { id: r.id, name: r.name, state: r.state, region: r.region, lat: r.lat, lon: r.lon, timezone: r.timezone, tzName: r.tzName, depthLabel: r.depthLabel, snowAt: r.snowAt, liftNote: r.liftNote, access: r.access, links: { report: r.url, ...r.links } };
+  const base = { id: r.id, name: r.name, state: r.state, pass: r.pass, region: r.region, lat: r.lat, lon: r.lon, timezone: r.timezone, tzName: r.tzName, depthLabel: r.depthLabel, snowAt: r.snowAt, liftNote: r.liftNote, access: r.access, links: { report: r.url, ...r.links } };
   let entry, p = null;
   if (r.adapter === 'link') entry = { ...base, status: 'link', why: r.why, reportedAt: null, metrics: {}, major: [] };
   else {
