@@ -7,3 +7,4 @@
 - `site/facts.js` holds acreage, ski patrol numbers, trail map links, parking and directions. Review it once a season, patrol numbers first.
 - Manual refresh: the button in the app starts `daily.yml` with a GitHub token kept only in that browser (this repo, Actions read and write). The app and the workflow both refuse if the data is under an hour old. To run sooner: `gh workflow run daily.yml -f override=true`.
 - Saved trail maps live only in the browser's `trailmaps-v1` cache. They are never copied into this repo.
+- The site has two views, List and Map. Tapping a list row or a pin opens the same resort details (`details()` in `site/app.js`). Theme, manual refresh setup, favorites backup and data notes are in Settings.

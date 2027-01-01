@@ -13,24 +13,16 @@
 <header class="top"><div class="wrap bar">
   <div><h1>Ikon Snow Daily</h1><p id="updated" class="muted" role="status">Loading the latest report</p></div>
   <div class="tools"><button id="pull" class="btn icon" type="button" aria-label="Refresh conditions" title="Refresh conditions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 5v6h-6"/></svg></button>
-  <button id="theme" class="btn icon" type="button" aria-label="Switch to dark mode"></button></div>
+  <button id="settingsOpen" class="btn icon" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button></div>
 </div></header>
 <main class="wrap">
   <div id="notice" class="notice" role="status" hidden></div>
   <div id="pullBox" class="pullbox" hidden><p id="pullMsg" role="status"></p><button id="pullSetup" class="btn" type="button" hidden>Set up refresh</button><a id="pullRun" class="btn" target="_blank" rel="noopener noreferrer" hidden>Run it on GitHub</a></div>
-  <section id="highlight" class="highlight" aria-label="Today at a glance"></section>
-  <section class="controls" aria-label="Sort and filter">
-    <label class="field grow"><span>Find a resort</span><input id="q" type="search" autocomplete="off" placeholder="Name, state or province"></label>
-    <label class="field grow" id="sortField"><span>Sort by</span><select id="sort">
-      <option value="new24h">New snow, 24 hours</option><option value="new48h">New snow, 48 hours</option><option value="new7d">New snow, 7 days</option>
-      <option value="depth">Base depth</option><option value="lifts">Lifts open</option><option value="trails">Runs open</option><option value="season">Season total</option><option value="name">Name</option></select></label>
-    <label class="field" id="regionField" hidden><span>Region</span><select id="region"></select></label>
-    <div class="chips" role="group" aria-label="Filters">
-      <button class="chip" type="button" data-filter="snow24" aria-pressed="false">New in 24h</button>
-      <button class="chip" type="button" data-filter="snow48" aria-pressed="false">New in 48h</button>
-      <button class="chip" type="button" data-filter="fav" aria-pressed="false">Favorites</button>
-    </div>
-    <div class="seg" role="group" aria-label="Layout"><button type="button" data-view="cards" aria-pressed="true">Cards</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>
+  <button id="highlight" class="highlight" type="button" disabled></button>
+  <section class="controls" aria-label="Find resorts">
+    <input id="q" type="search" autocomplete="off" aria-label="Find a resort by name, state or province" placeholder="Find a resort or state">
+    <select id="show" aria-label="Show"><option value="">All resorts</option></select>
+    <div class="seg" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>
   </section>
   <p id="count" class="muted small" aria-live="polite"></p>
   <section id="list" aria-label="Resorts"></section>
@@ -40,23 +32,26 @@
     <div class="mapgrid"><div class="mapbox"><div id="map"></div><button id="mapReset" class="btn" type="button">Reset view</button><p id="mapNote" role="status" hidden>The background map needs a connection. Pins and reports still work.</p></div>
       <aside id="sheet" class="empty-sheet" aria-label="Resort report"><div class="sheetbar"><button id="sheetClose" class="btn icon" type="button" aria-label="Close resort report" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheetBody"></div></aside></div>
   </section>
-  <details class="panel"><summary>Favorites backup</summary><div class="pad">
-    <p id="storeNote" class="muted"></p>
-    <div class="row"><button id="export" class="btn" type="button">Export favorites</button><button id="import" class="btn" type="button">Import favorites</button><input id="file" type="file" accept="application/json,.json" hidden></div>
-    <p id="backupMsg" role="status"></p></div></details>
-  <details class="panel" id="setup"><summary>Manual refresh setup</summary><div class="pad">
+  <input id="mapFile" type="file" accept="application/pdf,image/*" hidden>
+</main>
+<dialog id="settings" aria-labelledby="setTitle"><div class="viewbar"><h2 id="setTitle">Settings</h2><button id="settingsClose" class="btn icon" type="button" aria-label="Close settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="setbody">
+  <button id="theme" class="btn" type="button"></button>
+  <details class="panel" id="setup"><summary>Refresh on demand</summary><div class="pad">
     <p class="muted">Conditions update on their own about 7 AM, 1 PM and 10 PM Central. To request an update from this app, it needs a GitHub token. The token stays on this device and can only run this project's updates.</p>
     <ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Ikon%20Snow%20refresh&amp;description=Starts%20snow%20report%20updates&amp;expires_in=365&amp;actions=write" target="_blank" rel="noopener noreferrer">Create the token on GitHub</a>.</li><li>Under Repository access, choose "Only select repositories" and pick ikon-snow-daily.</li><li>Under Permissions, confirm Actions is set to "Read and write".</li><li>Generate the token, copy it, and paste it here.</li></ol>
     <form id="tokenForm" class="row"><label class="field grow"><span>GitHub token</span><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button class="btn" type="submit">Save token</button><button id="dropToken" class="btn" type="button" hidden>Remove token</button></form>
     <p id="tokenMsg" role="status"></p></div></details>
+  <details class="panel"><summary>Favorites backup</summary><div class="pad">
+    <p id="storeNote" class="muted"></p>
+    <div class="row"><button id="export" class="btn" type="button">Export favorites</button><button id="import" class="btn" type="button">Import favorites</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+    <p id="backupMsg" role="status"></p></div></details>
   <details class="panel"><summary>About the numbers</summary><div class="pad muted">
     <p>Snow, depth, lifts and runs come from each resort's own report. Forecasts come from the National Weather Service in the U.S. and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> in Canada. Avalanche danger comes from <a href="https://avalanche.org/" target="_blank" rel="noopener noreferrer">Avalanche.org</a> centers, <a href="https://avalanche.ca/" target="_blank" rel="noopener noreferrer">Avalanche Canada</a> and Parks Canada.</p>
     <p>"Not reported" means the resort doesn't publish that number. Missing 48-hour and 7-day totals are filled in once enough daily reports have been saved.</p>
-    <p>Everything is shown in inches and Fahrenheit. Canadian figures are converted from centimeters. Camelback, Snowshoe and Blue Mountain (Pennsylvania) can't be read automatically, so their cards link to the official report.</p>
+    <p>Everything is shown in inches and Fahrenheit. Canadian figures are converted from centimeters. Camelback, Snowshoe and Blue Mountain (Pennsylvania) can't be read automatically, so their entries link to the official report.</p>
     <p>Ski patrol numbers, acreage, trail maps and parking come from each resort's own site and were last checked December 31, 2026. In an emergency, call 911 if ski patrol doesn't answer. Patrol lines are usually staffed only while lifts are running.</p>
     <p>Always check the resort and avalanche center before you travel. Not affiliated with Ikon Pass or any resort.</p></div></details>
-  <input id="mapFile" type="file" accept="application/pdf,image/*" hidden>
-</main>
+</div></dialog>
 <dialog id="viewer" aria-labelledby="viewerTitle"><div class="viewbar"><h2 id="viewerTitle"></h2><button id="viewerClose" class="btn icon" type="button" aria-label="Close trail map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="viewerNote" role="status"></p><div id="viewerMap"></div></dialog>
 <script type="module" src="./app.js"></script>
 </body></html>
