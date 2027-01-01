@@ -4,7 +4,7 @@ import { matches } from './search.js';
 import { savedFor, saveOffline, addFile, removeSaved, viewMap } from './trailmaps.js';
 import { pull, resume, isBusy, hasToken, saveToken, dropToken, RUN_PAGE } from './pull.js';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const state = { data: null, saved: false, favs: new Set(load('favs', [])), sort: load('sort', 'new24h'), view: load('view', 'list') === 'map' ? 'map' : 'list', show: '', q: '', open: new Set(), rows: new Set(), mapMsg: {} };
+const state = { data: null, saved: false, favs: new Set(load('favs', [])), sort: (k => ['name', 'new24h', 'new48h', 'depth', 'trails', 'season'].includes(k) ? k : 'new24h')(load('sort', 'new24h')), view: load('view', 'list') === 'map' ? 'map' : 'list', show: '', q: '', open: new Set(), rows: new Set(), mapMsg: {} };
 const DAY = 864e5, inches = v => (v == null ? null : `${v}"`), pct = f => (f?.total ? Math.round(f.open / f.total * 100) : null);
 // tzName is set where clocks no longer change (B.C., Alberta), because older phones would label those zones wrongly.
 const when = (iso, tz, tzName) => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', ...(!tzName && { timeZoneName: 'short' }) }).format(new Date(iso)) + (tzName ? ` ${tzName}` : '');
@@ -63,10 +63,10 @@ function actions(r) {
 const parkHint = r => { const c = new Set(FACTS[r.id].parking.map(p => p.cost)); return c.has('Free') ? (c.size > 1 ? 'Some free parking' : 'Free parking') : c.has('Free or paid') ? 'Free or paid parking' : c.has('Paid') && c.size === 1 ? 'Paid parking' : ''; };
 const mapHint = r => savedFor(r.id).length ? 'Saved offline' : '';
 const section = (r, key, title, hint, body) => `<details class="sec" data-more="${esc(r.id)}:${key}" ${state.open.has(`${r.id}:${key}`) ? 'open' : ''}><summary><b>${title}</b><span class="muted" ${key === 'maps' ? `data-maphint="${esc(r.id)}"` : ''}>${esc(hint)}</span>${CHEV}</summary><div class="in">${body}</div></details>`;
-function details(r) {
+function details(r, inList = true) {
   const m = r.metrics, w = r.weather, a = r.avalanche, last = r.lastSignificant, f = FACTS[r.id], linkOnly = r.status === 'link', up = r.major.filter(l => l.status === 'open').length, known = r.major.some(l => l.status !== 'unknown');
   const temps = w ? `<dt>Tonight / next high</dt><dd>${w.overnightLow}° / ${w.nextHigh}°F</dd>` : '', acres = `<dt>Skiable acres</dt><dd>${f.acres.toLocaleString('en-US')}${f.acresNote ? ` <small class="muted">${esc(f.acresNote)}</small>` : ''}</dd>`;
-  const facts = [['Lifts', m.lifts && count(m.lifts)], ['Runs', m.trails && count(m.trails)], ['Snow depth', depth(r) === 'Not reported' ? null : depth(r)], ['Surface', cap(m.surface)], ['Season total', inches(m.season)]], gaps = linkOnly ? [] : facts.filter(x => !x[1]).map(x => x[0].toLowerCase());
+  const facts = [...(inList ? [['New snow, 7 days', inches(m.new7d)]] : []), ['Lifts', m.lifts && count(m.lifts)], ['Runs', m.trails && count(m.trails)], ['Snow depth', depth(r) === 'Not reported' ? null : depth(r)], ['Surface', cap(m.surface)], ['Season total', inches(m.season)]], gaps = linkOnly ? [] : facts.filter(x => !x[1]).map(x => x[0].toLowerCase());
   const notes = [gaps.length && `Not reported: ${gaps.join(', ')}.`, r.snowNote ?? (r.snowAt && `Snowfall measured at the ${r.snowAt}.`), r.context, r.offHours && 'Checked outside skiing hours, so open counts may read low.', r.liftNote].filter(Boolean);
   return `${patrol(r)}${tag(r) ? `<div>${tag(r)}</div>` : ''}${linkOnly ? `<p>${esc(r.why)}</p>` : ''}
   <dl class="kv">${linkOnly ? '' : facts.filter(x => x[1]).map(([t, v]) => `<dt>${t}</dt><dd>${esc(v)}</dd>`).join('')}${temps}${acres}</dl>
@@ -80,13 +80,13 @@ function details(r) {
   ${section(r, 'travel', 'Getting there', parkHint(r), `<p>${esc(r.access)}</p><div class="row">${routes(r).map(([t, u]) => out(u, t)).join('')}</div>${parking(r)}<div class="links">${link(r.links.parking, 'Parking and access page')}${link(r.links.roads, 'Road conditions')}</div>`)}</div>`;
 }
 // Full card, used when a pin is tapped on the map.
-const card = r => `<article class="card" aria-labelledby="n-${esc(r.id)}"><div class="head"><div><h2 id="n-${esc(r.id)}">${esc(r.name)}</h2><p class="muted">${esc(r.state)}</p></div>${star(r)}</div>${r.status === 'link' ? '' : `<div class="snow">${big(r.metrics.new24h, 'new in 24h')}${big(r.metrics.new48h, '48 hours')}${big(r.metrics.new7d, '7 days')}</div>`}${details(r)}</article>`;
+const card = r => `<article class="card" aria-labelledby="n-${esc(r.id)}"><div class="head"><div><h2 id="n-${esc(r.id)}">${esc(r.name)}</h2><p class="muted">${esc(r.state)}</p></div>${star(r)}</div>${r.status === 'link' ? '' : `<div class="snow">${big(r.metrics.new24h, 'new in 24h')}${big(r.metrics.new48h, '48 hours')}${big(r.metrics.new7d, '7 days')}</div>`}${details(r, false)}</article>`;
 
-const COLS = [['new24h', '24h', 'New snow, 24 hours'], ['new48h', '48h', 'New snow, 48 hours'], ['new7d', '7 days', 'New snow, 7 days'], ['depth', 'Base', 'Snow depth'], ['lifts', 'Lifts', 'Lifts open'], ['trails', 'Runs', 'Runs open'], ['season', 'Season', 'Season total']];
+const COLS = [['new24h', '24h', 'New snow, 24 hours'], ['new48h', '48h', 'New snow, 48 hours'], ['depth', 'Base', 'Snow depth'], ['trails', 'Runs', 'Percent of runs open'], ['season', 'Season', 'Season total']];
 const text = (k, v) => v == null ? '\u2013' : k === 'lifts' || k === 'trails' ? `${v}%` : inches(v);
 const heads = () => `<div class="cols" role="group" aria-label="Sort by"><button type="button" class="az" data-sort="name" aria-pressed="${state.sort === 'name'}" aria-label="Resort name, A to Z">A\u2013Z</button>${COLS.map(([k, l, t]) => `<button type="button" class="c-${k}" data-sort="${k}" aria-pressed="${state.sort === k}" aria-label="${t}">${l}</button>`).join('')}</div>`;
 const flag = r => r.status === 'link' ? '<em>Official site only</em>' : r.status === 'fresh' ? '' : '<em class="old">Not today\'s report</em>';
-const row = r => { const on = state.rows.has(r.id); return `<li class="row-r${on ? ' open' : ''}" data-id="${esc(r.id)}"><div class="line">${star(r)}<button class="rowbtn" type="button" data-row="${esc(r.id)}" aria-expanded="${on}"><span class="nm"><b>${esc(r.name)}</b> <span class="muted">${esc(r.state)}</span> ${flag(r)}</span><span class="nums">${COLS.map(([k, , t]) => { const v = val(r, k); return `<span class="c-${k}${v ? '' : ' zero'}"><span class="sr">${t}: </span>${v == null ? '<span class="sr">not reported</span><span aria-hidden="true">\u2013</span>' : text(k, v)}</span>`; }).join('')}</span>${CHEV}</button></div>${on ? `<div class="detail">${details(r)}</div>` : ''}</li>`; };
+const row = r => { const on = state.rows.has(r.id); return `<li class="row-r${on ? ' open' : ''}" data-id="${esc(r.id)}"><div class="line">${star(r)}<button class="rowbtn" type="button" data-row="${esc(r.id)}" aria-expanded="${on}"><span class="nm"><b>${esc(r.name)}</b> <span class="muted">${esc(r.state)}</span> ${flag(r)}</span><span class="nums">${COLS.map(([k, , t]) => { const v = val(r, k); return `<span class="c-${k}${v ? '' : ' zero'}${state.sort === k ? ' by' : ''}"><span class="sr">${t}: </span>${v == null ? '<span class="sr">not reported</span><span aria-hidden="true">\u2013</span>' : text(k, v)}</span>`; }).join('')}</span>${CHEV}</button></div>${on ? `<div class="detail">${details(r)}</div>` : ''}</li>`; };
 function list(rs) {
   const fav = rs.filter(r => state.favs.has(r.id)), rest = rs.filter(r => !state.favs.has(r.id)), group = (t, g) => g.length ? `${fav.length && rest.length ? `<h2 class="group">${t}</h2>` : ''}<ul class="rows">${g.map(row).join('')}</ul>` : '';
   return `${heads()}${group('Favorites', fav)}${group('All other resorts', rest)}<p class="muted small foot">\u2013 means the resort doesn't report that number.</p>`;
@@ -106,7 +106,7 @@ function render() {
   $('#list').innerHTML = !rs.length ? `<div class="empty"><p>${none}</p><button class="btn" type="button" data-clear>Show all resorts</button></div>` : onMap ? '' : list(rs);
   $('#count').textContent = rs.length < all.length ? `${rs.length} of ${all.length} resorts` : state.favs.size ? '' : onMap ? 'Tap a pin for the resort\'s report.' : 'Tap a resort for details, or a star to keep it on top.';
   document.querySelectorAll('.seg [data-view]').forEach(b => b.setAttribute('aria-pressed', state.view === b.dataset.view));
-  $('#show').value = state.show; if (onMap) showMap();
+  $('#show').value = state.show; paintCollapse(); if (onMap) showMap();
 }
 function renderTop() {
   const d = state.data, rs = d.resorts, old = Date.now() - Date.parse(d.generatedAt) > 26 * 36e5;
@@ -128,7 +128,16 @@ function renderTop() {
 const byId = id => state.data.resorts.find(r => r.id === id);
 function toggleRow(b, id) {
   const open = !state.rows.has(id), li = b.closest('li'); open ? state.rows.add(id) : state.rows.delete(id);
-  b.setAttribute('aria-expanded', open); li.classList.toggle('open', open); open ? li.insertAdjacentHTML('beforeend', `<div class="detail">${details(byId(id))}</div>`) : li.querySelector('.detail')?.remove();
+  b.setAttribute('aria-expanded', open); li.classList.toggle('open', open); open ? li.insertAdjacentHTML('beforeend', `<div class="detail">${details(byId(id))}</div>`) : li.querySelector('.detail')?.remove(); paintCollapse();
+}
+const paintCollapse = () => { $('#collapse').hidden = state.view === 'map' || !document.querySelector('.row-r.open'); };
+function collapseAll() {
+  // Stay with the resort being read instead of jumping when the page shortens.
+  const top = $('.cols').getBoundingClientRect().height, open = [...document.querySelectorAll('.row-r.open')], at = [...document.querySelectorAll('.row-r')].find(li => li.getBoundingClientRect().bottom > top + 8), y = at?.getBoundingClientRect().top;
+  state.rows.clear(); state.open.clear();
+  open.forEach(li => { li.classList.remove('open'); li.querySelector('.detail')?.remove(); li.querySelector('.rowbtn').setAttribute('aria-expanded', 'false'); });
+  if (at) { scrollBy({ top: at.getBoundingClientRect().top - Math.max(y, top + 8), behavior: 'instant' }); at.querySelector('.rowbtn').focus({ preventScroll: true }); }
+  paintCollapse();
 }
 function goTo(id) {
   if (!visible().some(r => r.id === id)) { state.q = state.show = ''; $('#q').value = ''; } state.rows.add(id); render();
@@ -157,6 +166,7 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { const id = e.target.dataset?.more; if (id) e.target.open ? state.open.add(id) : state.open.delete(id); }, true);
 $('#q').oninput = e => { state.q = e.target.value; render(); };
 $('#show').onchange = e => { state.show = e.target.value; render(); if (state.view === 'map') mapUI?.fit(); };
+$('#collapse').onclick = collapseAll;
 $('#settingsOpen').onclick = () => $('#settings').showModal();
 $('#settingsClose').onclick = () => $('#settings').close();
 $('#storeNote').textContent = persistent ? 'Favorites are saved on this device only. Export a file to move them to another one.' : 'This browser isn\'t saving favorites, so they reset when you reload. Export a file to keep them.';
