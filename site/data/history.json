@@ -9,6 +9,11 @@
    "new24h": 0,
    "depth": 23,
    "season": 79
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 23,
+   "season": 79
   }
  },
  "steamboat": {
@@ -18,6 +23,11 @@
    "season": 66
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 66
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": 20,
    "season": 66
@@ -33,6 +43,11 @@
    "new24h": 0,
    "depth": 25,
    "season": 59
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 25,
+   "season": 59
   }
  },
  "a-basin": {
@@ -42,6 +57,11 @@
    "season": 60
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": 24,
+   "season": 60
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": 24,
    "season": 60
@@ -81,6 +101,11 @@
    "new24h": 0,
    "depth": 22,
    "season": null
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 22,
+   "season": null
   }
  },
  "snowbird": {
@@ -105,6 +130,11 @@
    "new24h": 4,
    "depth": 45,
    "season": 161
+  },
+  "2027-01-01": {
+   "new24h": 4,
+   "depth": 45,
+   "season": 161
   }
  },
  "alta": {
@@ -117,6 +147,11 @@
    "new24h": 6,
    "depth": 60,
    "season": 170
+  },
+  "2027-01-01": {
+   "new24h": 15,
+   "depth": 71,
+   "season": 180
   }
  },
  "snowbasin": {
@@ -138,6 +173,11 @@
    "season": 120
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": 38,
+   "season": 120
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": 38,
    "season": 120
@@ -163,6 +203,11 @@
   },
   "2026-12-31": {
    "new24h": 4,
+   "depth": 30,
+   "season": 70
+  },
+  "2027-01-01": {
+   "new24h": 6,
    "depth": 30,
    "season": 70
   }
@@ -201,6 +246,11 @@
    "new24h": 0,
    "depth": 31,
    "season": null
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 31,
+   "season": null
   }
  },
  "schweitzer": {
@@ -212,6 +262,11 @@
   "2026-12-31": {
    "new24h": 10,
    "depth": 43,
+   "season": 104
+  },
+  "2027-01-01": {
+   "new24h": 5,
+   "depth": 47,
    "season": 104
   }
  },
@@ -225,6 +280,11 @@
    "new24h": 1,
    "depth": 49,
    "season": 101
+  },
+  "2027-01-01": {
+   "new24h": 1,
+   "depth": 49,
+   "season": 101
   }
  },
  "crystal": {
@@ -234,6 +294,11 @@
    "season": 170
   },
   "2026-12-31": {
+   "new24h": 4,
+   "depth": 59,
+   "season": 174
+  },
+  "2027-01-01": {
    "new24h": 4,
    "depth": 59,
    "season": 174
@@ -273,6 +338,11 @@
    "new24h": 14,
    "depth": 65,
    "season": 176
+  },
+  "2027-01-01": {
+   "new24h": 14,
+   "depth": 65,
+   "season": 176
   }
  },
  "mammoth": {
@@ -282,6 +352,11 @@
    "season": 115
   },
   "2026-12-31": {
+   "new24h": 8,
+   "depth": 52,
+   "season": 123
+  },
+  "2027-01-01": {
    "new24h": 8,
    "depth": 52,
    "season": 123
@@ -309,6 +384,11 @@
    "new24h": 10,
    "depth": 35,
    "season": 59
+  },
+  "2027-01-01": {
+   "new24h": 8,
+   "depth": 42,
+   "season": 67
   }
  },
  "killington": {
@@ -328,6 +408,11 @@
    "new24h": 0,
    "depth": 12,
    "season": 15
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 12,
+   "season": 15
   }
  },
  "snow-summit": {
@@ -340,6 +425,11 @@
    "new24h": 0,
    "depth": 12,
    "season": 14
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 12,
+   "season": 14
   }
  },
  "bear-mountain": {
@@ -349,6 +439,11 @@
    "season": 14
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": 12,
+   "season": 14
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": 12,
    "season": 14
@@ -371,6 +466,11 @@
    "new24h": 1,
    "depth": 20,
    "season": 40
+  },
+  "2027-01-01": {
+   "new24h": 1,
+   "depth": 24,
+   "season": 40
   }
  },
  "loon": {
@@ -381,6 +481,11 @@
   },
   "2026-12-31": {
    "new24h": 1,
+   "depth": 12,
+   "season": null
+  },
+  "2027-01-01": {
+   "new24h": 0,
    "depth": 12,
    "season": null
   }
@@ -395,6 +500,11 @@
    "new24h": 0,
    "depth": 20,
    "season": 23
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 23
   }
  },
  "stratton": {
@@ -405,6 +515,11 @@
   },
   "2026-12-31": {
    "new24h": 3,
+   "depth": 12,
+   "season": 27
+  },
+  "2027-01-01": {
+   "new24h": 0,
    "depth": 12,
    "season": 27
   }
@@ -431,6 +546,11 @@
    "new24h": null,
    "depth": 25,
    "season": 7
+  },
+  "2027-01-01": {
+   "new24h": null,
+   "depth": 25,
+   "season": 7
   }
  },
  "boyne-mountain": {
@@ -440,6 +560,11 @@
    "season": null
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": null,
+   "season": null
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": null,
    "season": null
@@ -455,6 +580,11 @@
    "new24h": 0,
    "depth": 36,
    "season": 1
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 36,
+   "season": 1
   }
  },
  "lutsen": {
@@ -464,6 +594,11 @@
    "season": 17
   },
   "2026-12-31": {
+   "new24h": 14,
+   "depth": 20,
+   "season": 31
+  },
+  "2027-01-01": {
    "new24h": 14,
    "depth": 20,
    "season": 31
@@ -479,6 +614,11 @@
    "new24h": 0,
    "depth": 24,
    "season": 11
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 24,
+   "season": 11
   }
  },
  "tremblant": {
@@ -488,6 +628,11 @@
    "season": 22
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": null,
+   "season": 22
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": null,
    "season": 22
@@ -503,6 +648,11 @@
    "new24h": 1,
    "depth": null,
    "season": 37
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": null,
+   "season": 37
   }
  },
  "blue-mountain-on": {
@@ -515,6 +665,11 @@
    "new24h": 0,
    "depth": null,
    "season": 10
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 35,
+   "season": 10
   }
  },
  "lake-louise": {
@@ -525,6 +680,11 @@
   },
   "2026-12-31": {
    "new24h": 1.5,
+   "depth": 26,
+   "season": 92
+  },
+  "2027-01-01": {
+   "new24h": 0,
    "depth": 26,
    "season": 92
   }
@@ -539,6 +699,11 @@
    "new24h": 3,
    "depth": 37,
    "season": 101
+  },
+  "2027-01-01": {
+   "new24h": null,
+   "depth": 37,
+   "season": 103
   }
  },
  "norquay": {
@@ -549,6 +714,11 @@
   },
   "2026-12-31": {
    "new24h": 0.5,
+   "depth": 14,
+   "season": 37
+  },
+  "2027-01-01": {
+   "new24h": 1,
    "depth": 14,
    "season": 37
   }
@@ -563,6 +733,11 @@
    "new24h": 5.5,
    "depth": 59,
    "season": 169
+  },
+  "2027-01-01": {
+   "new24h": 4,
+   "depth": 57,
+   "season": 170
   }
  },
  "panorama": {
@@ -587,6 +762,11 @@
    "new24h": 4,
    "depth": 53,
    "season": 108
+  },
+  "2027-01-01": {
+   "new24h": 3.5,
+   "depth": 55,
+   "season": 111
   }
  },
  "cypress": {
@@ -596,6 +776,11 @@
    "season": 123
   },
   "2026-12-31": {
+   "new24h": 6,
+   "depth": 81,
+   "season": 129
+  },
+  "2027-01-01": {
    "new24h": 6,
    "depth": 81,
    "season": 129
@@ -623,6 +808,11 @@
    "new24h": 4,
    "depth": 41,
    "season": null
+  },
+  "2027-01-01": {
+   "new24h": 0.5,
+   "depth": 40,
+   "season": null
   }
  },
  "aspen-mountain": {
@@ -635,6 +825,11 @@
    "new24h": 0,
    "depth": 26,
    "season": null
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 26,
+   "season": null
   }
  },
  "aspen-highlands": {
@@ -644,6 +839,11 @@
    "season": null
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": 37,
+   "season": null
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": 37,
    "season": null
