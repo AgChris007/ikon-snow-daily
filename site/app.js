@@ -175,7 +175,7 @@ $('#collapse').onclick = collapseAll;
 $('#settingsOpen').onclick = () => $('#settings').showModal();
 $('#settingsClose').onclick = () => $('#settings').close();
 $('#storeNote').textContent = persistent ? 'Favorites are saved on this device only. Export a file to move them to another one.' : 'This browser isn\'t saving favorites, so they reset when you reload. Export a file to keep them.';
-$('#export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'ikon-snow-daily', favorites: [...state.favs] }, null, 1)], { type: 'application/json' })); a.download = 'ikon-snow-favorites.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); $('#backupMsg').textContent = 'Favorites exported.'; };
+$('#export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'ikon-snow-daily', favorites: [...state.favs] }, null, 1)], { type: 'application/json' })); a.download = 'powder-board-favorites.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); $('#backupMsg').textContent = 'Favorites exported.'; };
 $('#import').onclick = () => $('#file').click();
 $('#file').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()), ids = new Set(state.data.resorts.map(r => r.id)); if (!Array.isArray(j.favorites)) throw 0; const keep = j.favorites.filter(x => ids.has(x)); state.favs = new Set(keep); save('favs', keep); render(); $('#backupMsg').textContent = `Imported ${keep.length} favorite${keep.length === 1 ? '' : 's'}.`; } catch { $('#backupMsg').textContent = 'That file isn\'t a favorites backup. Nothing was changed.'; } e.target.value = ''; };
 async function refresh(fresh) {

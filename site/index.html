@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ikon Snow Daily</title>
+<title>Powder Board</title>
 <meta name="description" content="Daily snow, lifts and runs from official reports for Ikon Pass, Epic Pass and independent resorts.">
 <meta name="theme-color" content="#F4F3EE">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -11,7 +11,7 @@
 <body>
 <a class="skip" href="#list">Skip to resorts</a>
 <header class="top"><div class="wrap bar">
-  <div><h1>Ikon Snow Daily</h1><p id="updated" class="muted" role="status">Loading the latest report</p></div>
+  <div><h1>Powder Board</h1><p id="updated" class="muted" role="status">Loading the latest report</p></div>
   <div class="tools"><button id="pull" class="btn icon" type="button" aria-label="Refresh conditions" title="Refresh conditions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 5v6h-6"/></svg></button>
   <button id="settingsOpen" class="btn icon" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button></div>
 </div></header>
@@ -40,7 +40,7 @@
   <button id="theme" class="btn" type="button"></button>
   <details class="panel" id="setup"><summary>Refresh on demand</summary><div class="pad">
     <p class="muted">Conditions update on their own about 7 AM, 1 PM and 10 PM Central. To request an update from this app, it needs a GitHub token. The token stays on this device and can only run this project's updates.</p>
-    <ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Ikon%20Snow%20refresh&amp;description=Starts%20snow%20report%20updates&amp;expires_in=365&amp;actions=write" target="_blank" rel="noopener noreferrer">Create the token on GitHub</a>.</li><li>Under Repository access, choose "Only select repositories" and pick ikon-snow-daily.</li><li>Under Permissions, confirm Actions is set to "Read and write".</li><li>Generate the token, copy it, and paste it here.</li></ol>
+    <ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Powder%20Board%20refresh&amp;description=Starts%20snow%20report%20updates&amp;expires_in=365&amp;actions=write" target="_blank" rel="noopener noreferrer">Create the token on GitHub</a>.</li><li>Under Repository access, choose "Only select repositories" and pick ikon-snow-daily.</li><li>Under Permissions, confirm Actions is set to "Read and write".</li><li>Generate the token, copy it, and paste it here.</li></ol>
     <form id="tokenForm" class="row"><label class="field grow"><span>GitHub token</span><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button class="btn" type="submit">Save token</button><button id="dropToken" class="btn" type="button" hidden>Remove token</button></form>
     <p id="tokenMsg" role="status"></p></div></details>
   <details class="panel"><summary>Favorites backup</summary><div class="pad">
