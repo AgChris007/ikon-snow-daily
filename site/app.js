@@ -1,12 +1,17 @@
 import { load, save, persistent, startOffline } from './store.js';
+import { FACTS } from './facts.js';
+import { matches } from './search.js';
+import { savedFor, saveOffline, addFile, removeSaved, viewMap } from './trailmaps.js';
+import { pull, resume, isBusy, hasToken, saveToken, dropToken, RUN_PAGE } from './pull.js';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const state = { data: null, saved: false, favs: new Set(load('favs', [])), sort: load('sort', 'new24h'), view: load('view', 'cards'), region: '', q: '', filters: new Set(), open: new Set() };
+const state = { data: null, saved: false, favs: new Set(load('favs', [])), sort: load('sort', 'new24h'), view: load('view', 'cards'), region: '', q: '', filters: new Set(), open: new Set(), rows: new Set(), mapMsg: {} };
 const DAY = 864e5, inches = v => (v == null ? null : `${v}"`), pct = f => (f?.total ? Math.round(f.open / f.total * 100) : null);
 // tzName is set where clocks no longer change (B.C., Alberta), because older phones would label those zones wrongly.
 const when = (iso, tz, tzName) => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', ...(!tzName && { timeZoneName: 'short' }) }).format(new Date(iso)) + (tzName ? ` ${tzName}` : '');
 const stamped = r => !r.reportedAt ? '' : r.stampKind === 'date' ? `, report ${new Intl.DateTimeFormat('en-US', { timeZone: r.timezone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(r.reportedAt))}` : `, ${{ feed: 'page updated', checked: 'checked' }[r.stampKind] ?? 'report'} ${when(r.reportedAt, r.timezone, r.tzName)}`;
 const dayName = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(d + 'T12:00:00Z'));
 const STAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.500 4.400 1.100 6.200L12 17.300 6.400 20.200l1.100-6.200L3 9.600l6.200-.9z"/></svg>';
+const CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>';
 const MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>';
 
@@ -16,10 +21,9 @@ $('#theme').onclick = () => { save('theme', document.documentElement.dataset.the
 media.addEventListener('change', paintTheme); paintTheme();
 
 const val = (r, k) => (k === 'lifts' || k === 'trails' ? pct(r.metrics[k]) : r.metrics[k]);
-const plain = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 function visible() {
   const f = state.filters;
-  return state.data.resorts.filter(r => (!state.region || r.region === state.region) && (!state.q || plain(r.name).includes(plain(state.q)) || r.state.toLowerCase() === state.q.trim().toLowerCase()) && (!f.has('fav') || state.favs.has(r.id)) && (!f.has('snow24') || r.metrics.new24h > 0) && (!f.has('snow48') || r.metrics.new48h > 0))
+  return state.data.resorts.filter(r => (!state.region || r.region === state.region) && matches(r, state.q) && (!f.has('fav') || state.favs.has(r.id)) && (!f.has('snow24') || r.metrics.new24h > 0) && (!f.has('snow48') || r.metrics.new48h > 0))
     .sort((a, b) => state.favs.has(b.id) - state.favs.has(a.id) || (state.sort === 'name' ? 0 : (val(b, state.sort) ?? -1) - (val(a, state.sort) ?? -1)) || a.name.localeCompare(b.name));
 }
 const star = r => `<button class="star" type="button" data-star="${esc(r.id)}" aria-pressed="${state.favs.has(r.id)}" aria-label="Favorite ${esc(r.name)}">${STAR}</button>`;
@@ -31,24 +35,47 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : null;
 const count = f => f ? `${f.open} of ${f.total} ${f.planned ? 'scheduled' : 'open'}` : 'Not reported';
 const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : '';
 
+const ext = n => n.replace(',', ' ext. ');
+function patrol(r) {
+  const f = FACTS[r.id]; if (!f) return '';
+  const call = f.patrol.map(p => `<a class="call" href="tel:${esc((/^\d{3}-/.test(p.phone) ? '+1-' : '') + p.phone)}">${f.patrolNote?.startsWith('No patrol') ? 'Resort line' : `Ski patrol${p.label ? `, ${esc(p.label)}` : ''}`}: <b>${esc(ext(p.phone))}</b></a>`).join('');
+  return `<div class="patrol">${call}${f.patrolNote ? `<p class="muted small">${esc(f.patrolNote)}</p>` : ''}</div>`;
+}
+function mapsBlock(r) {
+  const f = FACTS[r.id]; if (!f) return '';
+  const saved = savedFor(r.id), fav = state.favs.has(r.id), m = state.mapMsg[r.id] ?? {}, can = f.maps.filter(x => x.kind === 'image' || x.cors), left = can.filter(x => !saved.some(s => s.url === x.url || s.from === x.url)), pdfs = f.maps.filter(x => x.kind === 'pdf' && !x.cors);
+  const live = f.maps.filter(x => !saved.some(s => s.from === x.url)), extra = saved.filter(s => !f.maps.some(x => x.url === s.url));
+  const see = (x, on) => `<button class="text" type="button" data-see="${esc(r.id)}" data-url="${esc(x.url)}">${esc(x.label)}${on ? ' (saved)' : ''}</button>`;
+  return `<div class="maps" data-maps="${esc(r.id)}"><h3>Trail maps</h3><div class="links">${extra.map(s => see(s, true)).join('')}${live.map(x => x.kind === 'image' ? see(x, saved.some(s => s.url === x.url)) : link(x.url, `${esc(x.label)}${x.kind === 'pdf' ? ' (PDF)' : ''}`)).join('')}${link(f.mapPage, 'Resort map page')}</div>
+   ${fav || saved.length ? `<div class="row">${fav && left.length ? `<button class="btn" type="button" data-savemap="${esc(r.id)}" ${m.busy ? 'disabled' : ''}>${m.busy ? 'Saving' : left.length > 1 ? 'Save trail maps offline' : 'Save trail map offline'}</button>` : ''}${fav && (pdfs.length || !can.length) ? `<button class="btn" type="button" data-addmap="${esc(r.id)}" ${m.busy ? 'disabled' : ''}>Add downloaded map</button>` : ''}${saved.length ? `<button class="btn" type="button" data-dropmap="${esc(r.id)}" ${m.busy ? 'disabled' : ''}>Remove saved maps</button>` : ''}</div>` : '<p class="muted small">Star this resort to save its trail maps offline.</p>'}
+   <p class="muted small" role="status">${esc(m.text ?? (saved.length ? 'Saved on this device. Opens without a connection.' : fav && !can.length && pdfs.length ? 'This resort only offers a PDF. Open it, download it, then add it here to keep it offline.' : ''))}</p></div>`;
+}
+function travel(r) {
+  const f = FACTS[r.id]; if (!f) return ''; const to = encodeURIComponent(f.place), cls = { Free: 'free', Paid: 'paid' };
+  return `<div><h3>Directions</h3><div class="row">${[['Google Maps', `https://www.google.com/maps/dir/?api=1&destination=${to}`], ['Apple Maps', `https://maps.apple.com/?daddr=${to}&dirflg=d`]].map(([t, u]) => `<a class="btn" href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('')}</div></div>
+   <div><h3>Parking</h3><ul class="lifts park">${f.parking.map(p => `<li><span>${esc(p.lot)}${p.note ? `<small class="muted">${esc(p.note)}</small>` : ''}</span><span class="cost ${cls[p.cost] ?? ''}">${esc(p.cost)}</span></li>`).join('')}</ul><p class="muted small">Checked Dec 31, 2026. ${f.parking.some(p => p.cost === 'Not stated') ? 'Not stated means the resort\'s site doesn\'t say. ' : ''}${link(r.links.parking, 'Parking and access page')}</p></div>`;
+}
 function card(r) {
   const m = r.metrics, w = r.weather, a = r.avalanche, last = r.lastSignificant;
-  return `<article class="card" aria-labelledby="n-${esc(r.id)}"><div class="head"><div><h2 id="n-${esc(r.id)}">${esc(r.name)}</h2><p class="muted">${esc(r.state)}${esc(stamped(r))}</p></div>${star(r)}</div>
+  return `<article class="card" aria-labelledby="n-${esc(r.id)}"><div class="head"><div><h2 id="n-${esc(r.id)}">${esc(r.name)}</h2><p class="muted">${esc(r.state)}${esc(stamped(r))}</p></div>${star(r)}</div>${patrol(r)}
   ${tag(r) ? `<div>${tag(r)}</div>` : ''}
   ${r.status === 'link' ? `<p>${esc(r.why)}</p><p><a class="btn" href="${esc(r.links.report)}" target="_blank" rel="noopener noreferrer">Open official report</a></p>${w ? `<dl class="kv"><dt>Low / next high</dt><dd>${w.overnightLow}° / ${w.nextHigh}°F</dd></dl>` : ''}` : `<div class="snow">${big(m.new24h, 'new in 24h')}${big(m.new48h, '48 hours')}${big(m.new7d, '7 days')}</div>${r.snowNote || r.snowAt ? `<p class="muted small">${esc(r.snowNote ?? `Snowfall measured at the ${r.snowAt}`)}</p>` : ''}${r.context ? `<p class="small">${esc(r.context)}</p>` : ''}
   <dl class="kv"><dt>Depth</dt><dd>${esc(depth(r))}</dd><dt>Season total</dt><dd>${inches(m.season) ?? 'Not reported'}</dd><dt>Surface</dt><dd>${esc(cap(m.surface) ?? 'Not reported')}</dd>${w ? `<dt>Low / next high</dt><dd>${w.overnightLow}° / ${w.nextHigh}°F</dd>` : ''}</dl>
   ${meter('Lifts', m.lifts)}${meter('Runs', m.trails)}${r.offHours ? '<p class="muted small">Checked outside skiing hours, so open counts may read low.</p>' : ''}${r.liftNote ? `<p class="muted small">${esc(r.liftNote)}</p>` : ''}`}
-  <details class="more" data-more="${esc(r.id)}" ${state.open.has(r.id) ? 'open' : ''}><summary>${r.status === 'link' ? 'Weather' : 'Lifts, weather'} and travel</summary><div class="in">
+  <details class="more" data-more="${esc(r.id)}" ${state.open.has(r.id) ? 'open' : ''}><summary>${r.status === 'link' ? 'Maps, weather' : 'Lifts, maps, weather'} and travel</summary><div class="in">
+   ${FACTS[r.id] ? `<dl class="kv"><dt>Skiable acres</dt><dd>${FACTS[r.id].acres.toLocaleString('en-US')}${FACTS[r.id].acresNote ? ` <small class="muted">${esc(FACTS[r.id].acresNote)}</small>` : ''}</dd></dl>` : ''}${mapsBlock(r)}
    ${r.status === 'link' ? '' : `<div><h3>Major lifts</h3>${!r.major.length ? `<p class="muted">Lift-by-lift status isn't available here. ${link(r.links.report, 'See it on the official report')}</p>` : r.major.every(l => l.status === 'unknown') ? '<p class="muted">The resort\'s lift list showed closed for the night when we checked, so individual lifts aren\'t shown.</p>' : `<ul class="lifts">${r.major.map(l => `<li class="${/open|scheduled|expected/.test(l.status) ? '' : 'closed'}"><span>${esc(l.name)}</span><span>${{ open: 'Open', closed: 'Closed', expected: 'Scheduled', scheduled: 'Scheduled', hold: 'On hold' }[l.status] ?? 'Not reported'}</span></li>`).join('')}</ul>`}</div>
    <dl class="kv"><dt>Terrain parks</dt><dd>${count(m.parks)}</dd><dt>Glades</dt><dd>${count(m.glades)}</dd><dt>Last 4"+ day</dt><dd>${last ? `${dayName(last.date)}, ${inches(last.amount)}` : r.trackingSince ? `None since tracking began ${dayName(r.trackingSince)}` : 'Not tracked yet'}</dd></dl>`}
    <div><h3>Weather${w ? ` near ${w.elevationFt.toLocaleString()} ft` : ''}</h3>${w ? `<p>${esc(w.trend)}. Forecast wind up to ${w.maxWind} mph.${w.nextSnow ? ` Next snow chance: ${esc(w.nextSnow.name)} (${w.nextSnow.chance}%).` : ' No likely snow in the 7-day forecast.'}</p><ul class="lifts">${w.days.map(d => `<li><span>${esc(d.name)}</span><span>${d.high}° / ${d.low}°, ${d.wind} mph</span></li>`).join('')}</ul>` : '<p class="muted">Forecast unavailable today.</p>'}</div>
    <div><h3>Backcountry avalanche danger</h3><p>${a?.level ? `${esc(cap(a.label))} (${a.level} of 5), ${esc(a.center)}. This covers terrain outside the resort.` : a?.center ? `No current rating from ${esc(a.center)}.` : a?.unavailable ? 'Rating unavailable today.' : 'No avalanche center covers this area.'} ${a?.center || a?.unavailable ? link(a.url, 'Official avalanche forecast') : ''}</p></div>
    <div><h3>Getting there</h3><p>${esc(r.access)}</p></div>
-   <div class="links">${link(r.links.report, 'Official report')}${link(r.links.webcams, 'Webcams')}${link(r.links.openSnow, 'OpenSnow forecast')}${link(r.links.parking, 'Parking')}${link(r.links.roads, 'Road conditions')}</div>
+   ${travel(r)}
+   <div class="links">${link(r.links.report, 'Official report')}${link(r.links.webcams, 'Webcams')}${link(r.links.openSnow, 'OpenSnow forecast')}${link(r.links.roads, 'Road conditions')}</div>
   </div></details></article>`;
 }
+const detail = r => `<tr class="xrow" id="x-${esc(r.id)}"><td colspan="9"><div>${card(r)}</div></td></tr>`;
 const cell = v => v == null ? '<span class="muted">n/r</span>' : v;
-const table = rs => `<div class="tablewrap" tabindex="0" role="region" aria-label="Resort table, scrolls sideways"><table><thead><tr><th scope="col">Resort</th><th scope="col">24h</th><th scope="col">48h</th><th scope="col">7 days</th><th scope="col">Depth</th><th scope="col">Season</th><th scope="col">Lifts</th><th scope="col">Runs</th><th scope="col">Report</th></tr></thead><tbody>${rs.map(r => `<tr><th scope="row"><span class="nm">${star(r)}${esc(r.name)}</span></th><td>${cell(inches(r.metrics.new24h))}</td><td>${cell(inches(r.metrics.new48h))}</td><td>${cell(inches(r.metrics.new7d))}</td><td>${cell(inches(r.metrics.depth))}</td><td>${cell(inches(r.metrics.season))}</td>${['lifts', 'trails'].map(k => `<td>${r.metrics[k] ? `${r.metrics[k].open}${r.metrics[k].total ? `/${r.metrics[k].total}` : ''}` : cell(null)}</td>`).join('')}<td>${r.status === 'fresh' || r.status === 'link' ? link(r.links.report, r.status === 'link' ? 'Official only' : 'Official') : '<span class="tag">Not current</span>'}</td></tr>`).join('')}</tbody></table></div><p class="muted small">n/r means not reported by the resort.</p>`;
+const table = rs => `<div class="tablewrap" tabindex="0" role="region" aria-label="Resort table, scrolls sideways"><table><thead><tr><th scope="col">Resort</th><th scope="col">24h</th><th scope="col">48h</th><th scope="col">7 days</th><th scope="col">Depth</th><th scope="col">Season</th><th scope="col">Lifts</th><th scope="col">Runs</th><th scope="col">Report</th></tr></thead><tbody>${rs.map(r => `<tr><th scope="row"><span class="nm">${star(r)}<button class="rowbtn" type="button" data-row="${esc(r.id)}" aria-expanded="${state.rows.has(r.id)}"><span>${esc(r.name)}</span>${CHEV}</button></span></th><td>${cell(inches(r.metrics.new24h))}</td><td>${cell(inches(r.metrics.new48h))}</td><td>${cell(inches(r.metrics.new7d))}</td><td>${cell(inches(r.metrics.depth))}</td><td>${cell(inches(r.metrics.season))}</td>${['lifts', 'trails'].map(k => `<td>${r.metrics[k] ? `${r.metrics[k].open}${r.metrics[k].total ? `/${r.metrics[k].total}` : ''}` : cell(null)}</td>`).join('')}<td>${r.status === 'fresh' || r.status === 'link' ? link(r.links.report, r.status === 'link' ? 'Official only' : 'Official') : '<span class="tag">Not current</span>'}</td></tr>${state.rows.has(r.id) ? detail(r) : ''}`).join('')}</tbody></table></div><p class="muted small">Tap a resort name for its full report. n/r means not reported by the resort.</p>`;
 
 let mapUI = null, mapLoading = null;
 async function showMap() {
@@ -60,8 +87,9 @@ async function showMap() {
 function render() {
   if (!state.data) return;
   const onMap = state.view === 'map'; document.body.classList.toggle('on-map', onMap); $('#sortField').hidden = onMap; $('#mapview').hidden = !onMap;
-  const rs = visible(), all = state.data.resorts;
-  $('#list').innerHTML = rs.length ? (onMap ? '' : state.view === 'table' ? table(rs) : `<div class="cards">${rs.map(card).join('')}</div>`) : `<div class="empty"><p>${state.filters.has('fav') && !state.favs.size ? 'No favorites yet. Tap the star on a resort to pin it to the top.' : 'No resorts match these filters today.'}</p><button class="btn" type="button" data-clear>Clear filters</button></div>`;
+  const rs = visible(), all = state.data.resorts, side = $('.tablewrap')?.scrollLeft;
+  $('#list').innerHTML = rs.length ? (onMap ? '' : state.view === 'table' ? table(rs) : `<div class="cards">${rs.map(card).join('')}</div>`) : `<div class="empty"><p>${state.filters.has('fav') && !state.favs.size ? 'No favorites yet. Tap the star on a resort to pin it to the top.' : state.q.trim() ? `No resorts match "${esc(state.q.trim())}"${state.region || state.filters.size ? ' with these filters' : ''}.` : 'No resorts match these filters today.'}</p><button class="btn" type="button" data-clear>Clear filters</button></div>`;
+  if (side && $('.tablewrap')) $('.tablewrap').scrollLeft = side;
   $('#count').textContent = `Showing ${rs.length} of ${all.length} resorts${state.favs.size && !onMap ? ', favorites first' : ''}`;
   document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', state.filters.has(b.dataset.filter)));
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', state.view === b.dataset.view));
@@ -69,7 +97,7 @@ function render() {
 }
 function renderTop() {
   const d = state.data, rs = d.resorts, old = Date.now() - Date.parse(d.generatedAt) > 26 * 36e5;
-  $('#updated').textContent = `Last updated ${when(d.generatedAt, 'America/Denver')}`;
+  $('#updated').textContent = `Last updated ${when(d.generatedAt)}`;
   const bad = rs.filter(r => r.status === 'stale' || r.status === 'missing'), msg = [];
   if (state.saved) msg.push('You\'re offline. This is the last saved report.');
   if (old) msg.push('This report is more than a day old, so check the official pages.');
@@ -84,6 +112,17 @@ function renderTop() {
   const regions = [...new Set(rs.map(r => r.region))].sort(); $('#regionField').hidden = regions.length < 2; $('#region').innerHTML = '<option value="">All regions</option>' + regions.map(x => `<option>${esc(x)}</option>`).join('');
   $('#region').value = state.region;
 }
+const byId = id => state.data.resorts.find(r => r.id === id);
+function toggleRow(b, id) {
+  const open = !state.rows.has(id); open ? state.rows.add(id) : state.rows.delete(id); if (open) state.open.add(id);
+  b.setAttribute('aria-expanded', open); open ? b.closest('tr').insertAdjacentHTML('afterend', detail(byId(id))) : document.getElementById(`x-${id}`)?.remove();
+}
+let adding = null;
+const paintMaps = id => document.querySelectorAll(`[data-maps="${CSS.escape(id)}"]`).forEach(el => { el.outerHTML = mapsBlock(byId(id)); });
+async function mapJob(id, doing, job, failed) {
+  state.mapMsg[id] = { busy: true, text: doing }; paintMaps(id);
+  try { await job(id); delete state.mapMsg[id]; } catch { state.mapMsg[id] = { text: failed }; } paintMaps(id);
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.star) { state.favs.has(d.star) ? state.favs.delete(d.star) : state.favs.add(d.star); save('favs', [...state.favs]); render(); document.querySelector(`[data-star="${CSS.escape(d.star)}"]`)?.focus({ preventScroll: true }); }
@@ -91,6 +130,11 @@ document.addEventListener('click', e => {
   else if (d.view) { state.view = d.view; save('view', d.view); render(); }
   else if ('clear' in d) { state.filters.clear(); state.region = ''; state.q = ''; $('#q').value = ''; $('#region').value = ''; render(); }
   else if ('retry' in d) refresh();
+  else if (d.row) toggleRow(b, d.row);
+  else if (d.see) { const r = byId(d.see), s = savedFor(d.see).find(x => x.url === d.url); viewMap(r.name, s ?? FACTS[d.see].maps.find(x => x.url === d.url)); }
+  else if (d.savemap) mapJob(d.savemap, 'Saving to this device', id => saveOffline(id, FACTS[id].maps.filter(x => x.kind === 'image' || x.cors)), 'The map couldn\'t be saved. Check your connection and free space, then try again.');
+  else if (d.addmap) { adding = d.addmap; $('#mapFile').click(); }
+  else if (d.dropmap) mapJob(d.dropmap, 'Removing', removeSaved, 'The saved maps couldn\'t be removed.');
 });
 document.addEventListener('toggle', e => { const id = e.target.dataset?.more; if (id) e.target.open ? state.open.add(id) : state.open.delete(id); }, true);
 $('#sort').onchange = e => { state.sort = e.target.value; save('sort', state.sort); render(); };
@@ -100,9 +144,22 @@ $('#storeNote').textContent = persistent ? 'Favorites are saved on this device o
 $('#export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'ikon-snow-daily', favorites: [...state.favs] }, null, 1)], { type: 'application/json' })); a.download = 'ikon-snow-favorites.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); $('#backupMsg').textContent = 'Favorites exported.'; };
 $('#import').onclick = () => $('#file').click();
 $('#file').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()), ids = new Set(state.data.resorts.map(r => r.id)); if (!Array.isArray(j.favorites)) throw 0; const keep = j.favorites.filter(x => ids.has(x)); state.favs = new Set(keep); save('favs', keep); render(); $('#backupMsg').textContent = `Imported ${keep.length} favorite${keep.length === 1 ? '' : 's'}.`; } catch { $('#backupMsg').textContent = 'That file isn\'t a favorites backup. Nothing was changed.'; } e.target.value = ''; };
-async function refresh() {
-  try { const r = await fetch('./data/latest.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); state.data = await r.json(); state.saved = r.headers.get('x-saved-copy') === '1'; renderTop(); render(); }
+async function refresh(fresh) {
+  try { const r = await fetch(`./data/latest.json${fresh === true ? `?t=${Date.now()}` : ''}`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); state.data = await r.json(); state.saved = r.headers.get('x-saved-copy') === '1'; renderTop(); render(); }
   catch { if (state.data) { state.saved = true; renderTop(); } else { $('#updated').textContent = 'Report not loaded'; $('#list').innerHTML = '<div class="empty"><p>The snow report couldn\'t load. Check your connection and try again.</p><button class="btn" type="button" data-retry>Try again</button></div>'; } }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); addEventListener('online', refresh);
-refresh(); startOffline();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); addEventListener('online', () => refresh());
+$('#mapFile').onchange = e => { const f = e.target.files[0], id = adding; e.target.value = ''; if (f && id) mapJob(id, 'Adding the map', () => addFile(id, f), 'That file couldn\'t be added. Choose the trail map PDF or a picture of it.'); };
+$('#viewerClose').onclick = () => $('#viewer').close();
+const puller = {
+  say: (text, act) => { $('#pullBox').hidden = false; $('#pullMsg').textContent = text; $('#pullSetup').hidden = $('#pullRun').hidden = act !== 'setup'; },
+  latest: async () => { await refresh(true); return state.data && !state.saved ? state.data.generatedAt : null; },
+  paint: () => { $('#pull').disabled = isBusy(); $('#pull').classList.toggle('spin', isBusy()); }
+};
+const paintToken = () => { $('#dropToken').hidden = !hasToken(); $('#token').placeholder = hasToken() ? 'Saved on this device' : ''; };
+$('#pullRun').href = RUN_PAGE; paintToken();
+$('#pull').onclick = () => pull(puller);
+$('#pullSetup').onclick = () => { $('#setup').open = true; $('#setup').scrollIntoView({ block: 'start' }); $('#token').focus({ preventScroll: true }); };
+$('#tokenForm').onsubmit = async e => { e.preventDefault(); $('#tokenMsg').textContent = 'Checking with GitHub'; const bad = await saveToken($('#token').value); if (!bad) $('#token').value = ''; $('#tokenMsg').textContent = bad || 'Token saved. Use the refresh button at the top to request an update.'; paintToken(); };
+$('#dropToken').onclick = () => { dropToken(); paintToken(); $('#tokenMsg').textContent = 'Token removed from this device.'; };
+refresh().then(() => resume(puller)); startOffline();

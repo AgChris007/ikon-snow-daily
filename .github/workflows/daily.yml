@@ -16,11 +16,12 @@ on:
   workflow_dispatch:
     inputs:
       force: { description: Pull again even if today is complete, type: boolean, default: true }
+      override: { description: Run even if the data is under an hour old, type: boolean, default: false }
   push: { branches: [main] }
 permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: daily, cancel-in-progress: false }
 jobs:
-  check: # scheduled runs stop here when another run already updated the data in the last 90 minutes
+  check: # scheduled runs stop if the data is under 90 minutes old, manual runs if under 60. Pushes always publish.
     runs-on: ubuntu-latest
     outputs: { needed: '${{ steps.age.outputs.needed }}' }
     steps:
@@ -30,7 +31,8 @@ jobs:
         run: |
           at=$(date -d "$(jq -r .generatedAt site/data/latest.json)" +%s || echo 0)
           age=$(( ($(date +%s) - at) / 60 )); echo "Data is $age minutes old"
-          if [ "${{ github.event_name }}" = schedule ] && [ $age -lt 90 ]; then echo needed=false; else echo needed=true; fi >> "$GITHUB_OUTPUT"
+          case "${{ github.event_name }}" in schedule) limit=90;; workflow_dispatch) limit=${{ inputs.override && '0' || '60' }};; *) limit=0;; esac
+          if [ $age -lt $limit ]; then echo needed=false; else echo needed=true; fi >> "$GITHUB_OUTPUT"
   report:
     needs: check
     if: needs.check.outputs.needed == 'true'

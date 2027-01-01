@@ -4,3 +4,6 @@
 - `ingest/resorts.mjs` holds links, major lifts and travel notes. Review it once a season.
 - `.github/workflows/daily.yml` pulls three times a day and publishes to GitHub Pages (Settings > Pages > Source: GitHub Actions).
 - `build-preview.sh` makes a preview copy without saved favorites, offline mode or install.
+- `site/facts.js` holds acreage, ski patrol numbers, trail map links, parking and directions. Review it once a season, patrol numbers first.
+- Manual refresh: the button in the app starts `daily.yml` with a GitHub token kept only in that browser (this repo, Actions read and write). The app and the workflow both refuse if the data is under an hour old. To run sooner: `gh workflow run daily.yml -f override=true`.
+- Saved trail maps live only in the browser's `trailmaps-v1` cache. They are never copied into this repo.
