@@ -130,7 +130,7 @@
    "season": 162
   },
   "2027-01-01": {
-   "new24h": 15,
+   "new24h": 11,
    "depth": 75,
    "season": 177
   }
@@ -148,7 +148,7 @@
   },
   "2027-01-01": {
    "new24h": 19,
-   "depth": 45,
+   "depth": 64,
    "season": 182
   }
  },
@@ -164,8 +164,8 @@
    "season": 170
   },
   "2027-01-01": {
-   "new24h": 16,
-   "depth": 72,
+   "new24h": 13,
+   "depth": 71,
    "season": 181
   }
  },
@@ -249,9 +249,9 @@
    "season": 72
   },
   "2027-01-01": {
-   "new24h": 2,
+   "new24h": 3,
    "depth": 51,
-   "season": 74
+   "season": 75
   }
  },
  "big-sky": {
@@ -263,6 +263,11 @@
   "2026-12-31": {
    "new24h": "2",
    "depth": null,
+   "season": null
+  },
+  "2027-01-01": {
+   "new24h": 3,
+   "depth": 38,
    "season": null
   }
  },
@@ -344,6 +349,11 @@
    "new24h": 4,
    "depth": 47,
    "season": 73
+  },
+  "2027-01-01": {
+   "new24h": 4,
+   "depth": 48,
+   "season": 77
   }
  },
  "alyeska": {
@@ -356,6 +366,11 @@
    "new24h": 10,
    "depth": 82,
    "season": 366
+  },
+  "2027-01-01": {
+   "new24h": 9,
+   "depth": 87,
+   "season": 365
   }
  },
  "palisades": {
@@ -370,9 +385,9 @@
    "season": 176
   },
   "2027-01-01": {
-   "new24h": 14,
-   "depth": 65,
-   "season": 176
+   "new24h": 15,
+   "depth": 58,
+   "season": 193
   }
  },
  "mammoth": {
@@ -387,9 +402,9 @@
    "season": 123
   },
   "2027-01-01": {
-   "new24h": 8,
-   "depth": 52,
-   "season": 123
+   "new24h": 18,
+   "depth": 70,
+   "season": 141
   }
  },
  "sierra": {
@@ -421,9 +436,9 @@
    "season": 59
   },
   "2027-01-01": {
-   "new24h": 8,
+   "new24h": 30,
    "depth": 42,
-   "season": 67
+   "season": 97
   }
  },
  "killington": {
@@ -462,9 +477,9 @@
    "season": 14
   },
   "2027-01-01": {
-   "new24h": 0,
+   "new24h": 1,
    "depth": 12,
-   "season": 14
+   "season": 15
   }
  },
  "bear-mountain": {
@@ -479,9 +494,9 @@
    "season": 14
   },
   "2027-01-01": {
-   "new24h": 0,
+   "new24h": 1,
    "depth": 12,
-   "season": 14
+   "season": 15
   }
  },
  "pico": {
@@ -741,7 +756,7 @@
    "season": 101
   },
   "2027-01-01": {
-   "new24h": null,
+   "new24h": 1,
    "depth": 38,
    "season": 104
   }
@@ -758,7 +773,7 @@
    "season": 37
   },
   "2027-01-01": {
-   "new24h": 1,
+   "new24h": 0.5,
    "depth": 14,
    "season": 37
   }
@@ -775,9 +790,9 @@
    "season": 169
   },
   "2027-01-01": {
-   "new24h": 4.5,
-   "depth": 59,
-   "season": 172
+   "new24h": 5,
+   "depth": 58,
+   "season": 175
   }
  },
  "panorama": {
@@ -826,9 +841,9 @@
    "season": 129
   },
   "2027-01-01": {
-   "new24h": 6.5,
-   "depth": 93,
-   "season": 135
+   "new24h": 2,
+   "depth": 87,
+   "season": 131
   }
  },
  "silverstar": {
