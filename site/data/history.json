@@ -29,7 +29,7 @@
   },
   "2027-01-01": {
    "new24h": 0,
-   "depth": 20,
+   "depth": 19,
    "season": 66
   }
  },
@@ -63,7 +63,7 @@
   },
   "2027-01-01": {
    "new24h": 0,
-   "depth": 24,
+   "depth": 23,
    "season": 60
   }
  },
@@ -74,6 +74,11 @@
    "season": 29
   },
   "2026-12-31": {
+   "new24h": 0,
+   "depth": 20,
+   "season": 29
+  },
+  "2027-01-01": {
    "new24h": 0,
    "depth": 20,
    "season": 29
@@ -88,6 +93,11 @@
   "2026-12-31": {
    "new24h": 0,
    "depth": 31,
+   "season": null
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": 30,
    "season": null
   }
  },
@@ -118,6 +128,11 @@
    "new24h": 0,
    "depth": 64,
    "season": 162
+  },
+  "2027-01-01": {
+   "new24h": 15,
+   "depth": 75,
+   "season": 177
   }
  },
  "brighton": {
@@ -132,9 +147,9 @@
    "season": 161
   },
   "2027-01-01": {
-   "new24h": 4,
+   "new24h": 19,
    "depth": 45,
-   "season": 161
+   "season": 182
   }
  },
  "alta": {
@@ -149,9 +164,9 @@
    "season": 170
   },
   "2027-01-01": {
-   "new24h": 15,
-   "depth": 71,
-   "season": 180
+   "new24h": 16,
+   "depth": 72,
+   "season": 181
   }
  },
  "snowbasin": {
@@ -164,6 +179,11 @@
    "new24h": 1,
    "depth": 42,
    "season": 92
+  },
+  "2027-01-01": {
+   "new24h": 15,
+   "depth": 45,
+   "season": 107
   }
  },
  "solitude": {
@@ -178,9 +198,9 @@
    "season": 120
   },
   "2027-01-01": {
-   "new24h": 0,
-   "depth": 38,
-   "season": 120
+   "new24h": 13,
+   "depth": 51,
+   "season": 133
   }
  },
  "jackson-hole": {
@@ -193,6 +213,11 @@
    "new24h": 12,
    "depth": 44,
    "season": 162
+  },
+  "2027-01-01": {
+   "new24h": 11,
+   "depth": 47,
+   "season": 175
   }
  },
  "deer-valley": {
@@ -207,8 +232,8 @@
    "season": 70
   },
   "2027-01-01": {
-   "new24h": 6,
-   "depth": 30,
+   "new24h": 18,
+   "depth": 48,
    "season": 70
   }
  },
@@ -222,6 +247,11 @@
    "new24h": 15,
    "depth": 51,
    "season": 72
+  },
+  "2027-01-01": {
+   "new24h": 2,
+   "depth": 51,
+   "season": 74
   }
  },
  "big-sky": {
@@ -265,9 +295,9 @@
    "season": 104
   },
   "2027-01-01": {
-   "new24h": 5,
+   "new24h": 1,
    "depth": 47,
-   "season": 104
+   "season": 105
   }
  },
  "snoqualmie": {
@@ -282,8 +312,8 @@
    "season": 101
   },
   "2027-01-01": {
-   "new24h": 1,
-   "depth": 49,
+   "new24h": 0,
+   "depth": 47,
    "season": 101
   }
  },
@@ -299,9 +329,9 @@
    "season": 174
   },
   "2027-01-01": {
-   "new24h": 4,
-   "depth": 59,
-   "season": 174
+   "new24h": 0,
+   "depth": 56,
+   "season": 175
   }
  },
  "mt-bachelor": {
@@ -372,6 +402,11 @@
    "new24h": 16,
    "depth": 77,
    "season": 167
+  },
+  "2027-01-01": {
+   "new24h": 20,
+   "depth": 93,
+   "season": 187
   }
  },
  "june": {
@@ -468,7 +503,7 @@
    "season": 40
   },
   "2027-01-01": {
-   "new24h": 1,
+   "new24h": 0,
    "depth": 24,
    "season": 40
   }
@@ -534,6 +569,11 @@
    "new24h": 0,
    "depth": null,
    "season": 25
+  },
+  "2027-01-01": {
+   "new24h": 0,
+   "depth": null,
+   "season": 25
   }
  },
  "the-highlands": {
@@ -565,7 +605,7 @@
    "season": null
   },
   "2027-01-01": {
-   "new24h": 0,
+   "new24h": 1,
    "depth": null,
    "season": null
   }
@@ -599,7 +639,7 @@
    "season": 31
   },
   "2027-01-01": {
-   "new24h": 14,
+   "new24h": 0,
    "depth": 20,
    "season": 31
   }
@@ -702,8 +742,8 @@
   },
   "2027-01-01": {
    "new24h": null,
-   "depth": 37,
-   "season": 103
+   "depth": 38,
+   "season": 104
   }
  },
  "norquay": {
@@ -735,9 +775,9 @@
    "season": 169
   },
   "2027-01-01": {
-   "new24h": 4,
-   "depth": 57,
-   "season": 170
+   "new24h": 4.5,
+   "depth": 59,
+   "season": 172
   }
  },
  "panorama": {
@@ -748,6 +788,11 @@
   },
   "2026-12-31": {
    "new24h": 1,
+   "depth": 17,
+   "season": 62
+  },
+  "2027-01-01": {
+   "new24h": 0,
    "depth": 17,
    "season": 62
   }
@@ -765,7 +810,7 @@
   },
   "2027-01-01": {
    "new24h": 3.5,
-   "depth": 55,
+   "depth": 54,
    "season": 111
   }
  },
@@ -781,9 +826,9 @@
    "season": 129
   },
   "2027-01-01": {
-   "new24h": 6,
-   "depth": 81,
-   "season": 129
+   "new24h": 6.5,
+   "depth": 93,
+   "season": 135
   }
  },
  "silverstar": {
@@ -796,6 +841,11 @@
    "new24h": 4.5,
    "depth": 42,
    "season": 75
+  },
+  "2027-01-01": {
+   "new24h": 1,
+   "depth": 42,
+   "season": 76
   }
  },
  "sun-peaks": {
@@ -828,7 +878,7 @@
   },
   "2027-01-01": {
    "new24h": 0,
-   "depth": 26,
+   "depth": 25,
    "season": null
   }
  },
